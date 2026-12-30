@@ -1,17 +1,26 @@
 import { memo, type RefObject, useLayoutEffect, useRef, useState } from 'react'
-import { BellIcon } from '@/components/icons/line-icons'
+import { NotificationBell } from '@/components/dashboard/notification-bell'
 import { GradualBlur } from '@/components/ui/gradual-blur'
-import { LiquidGlass } from '@/components/ui/liquid-glass'
 import { StatusBarColor } from '@/components/ui/status-bar-color'
 import { reveal } from '@/lib/reveal'
-import type { User } from '@/lib/types'
+import type { Notice, User } from '@/lib/types'
 
 /**
  * Foto, sapaan, dan lonceng yang tetap di atas saat digulir, dengan blur di belakangnya.
  * Tiap elemen `data-adapt` jadi putih selama tengahnya berada di atas elemen `data-dark`
  * (shape hijau, kartu peta), selain itu hitam. Harus tepat sebelum elemen `.hero`.
  */
-export const GreetingBar = memo(function GreetingBar({ user }: { user: User }) {
+export const GreetingBar = memo(function GreetingBar({
+  user,
+  notices,
+  read,
+  onRead,
+}: {
+  user: User
+  notices: Notice[]
+  read: boolean
+  onRead: () => void
+}) {
   const barRef = useRef<HTMLElement>(null)
   const greenRef = useRef<HTMLDivElement>(null)
   const onGreen = useBackgroundColor(barRef, greenRef)
@@ -34,18 +43,7 @@ export const GreetingBar = memo(function GreetingBar({ user }: { user: User }) {
           <p data-adapt className="text-xs leading-snug wrap-anywhere">Hai, {user.name}</p>
           <p data-adapt className="hero-greeting font-medium text-balance">Selamat datang kembali!</p>
         </div>
-        <LiquidGlass
-          as="button"
-          shadow={false}
-          specular={0}
-          saturation={1.15}
-          data-adapt
-          type="button"
-          aria-label={user.unread ? 'Notifikasi, ada yang baru' : 'Notifikasi'}
-          className="glass-adapt relative grid size-[44px] shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-current active:scale-[0.94] motion-reduce:transition-none"
-        >
-          <BellIcon unread={user.unread} />
-        </LiquidGlass>
+        <NotificationBell notices={notices} read={read} onRead={onRead} />
       </div>
     </header>
   )

@@ -20,14 +20,16 @@ export function App() {
   const [page, setPage] = useState('dashboard')
   // Petak yang dibuka dari kartu di Dashboard.
   const [plot, setPlot] = useState<string>()
-  // ponytail: centang tindakan hilang saat aplikasi dimuat ulang. Simpan ke server begitu ada akun.
+  // ponytail: centang tindakan dan status terbaca hilang saat aplikasi dimuat ulang. Simpan ke server begitu ada akun.
   const [done, setDone] = useState<Done>({})
+  const [read, setRead] = useState(false)
 
-  // Kedua fungsi ini tetap sama antar render, jadi komponen ber-memo di bawahnya tidak ikut digambar ulang.
+  // Fungsi-fungsi ini tetap sama antar render, jadi komponen ber-memo di bawahnya tidak ikut digambar ulang.
   const toggleDone = useCallback(
     (name: string) => setDone(({ [name]: finished, ...rest }) => (finished ? rest : { ...rest, [name]: new Date() })),
     [],
   )
+  const markRead = useCallback(() => setRead(true), [])
   const open = useCallback(
     (next: string, plot?: string) => {
       if (next !== page) window.scrollTo(0, 0)
@@ -40,7 +42,7 @@ export function App() {
   return (
     <>
       {page === 'dashboard' ? (
-        <Dashboard done={done} onToggleDone={toggleDone} onOpen={open} />
+        <Dashboard done={done} read={read} onToggleDone={toggleDone} onRead={markRead} onOpen={open} />
       ) : page === 'relasi' ? (
         <Relasi fields={fields} plot={plot} />
       ) : (

@@ -1,8 +1,8 @@
 import fotoYasir from '@/assets/foto-yasir.jpg'
-import type { Field, HistoryEntry, User, WindReport } from '@/lib/types'
+import type { Field, HistoryEntry, Notice, User, WindReport } from '@/lib/types'
 
 // Semua data di sini contoh tampilan. Ganti begitu akun, BMKG, dan model tersambung.
-export const user: User = { name: 'Yasir', photo: fotoYasir, unread: true }
+export const user: User = { name: 'Yasir', photo: fotoYasir }
 
 export const wind: WindReport = {
   location: 'Moncongloe, Maros',
@@ -124,4 +124,28 @@ export const history: HistoryEntry[] = [
   { date: new Date(2026, 11, 23, 8), plot: 'Petak Tengah', event: 'Tanam dicatat' },
   { date: new Date(2026, 11, 19, 9), plot: 'Petak Utara', event: 'Risiko tinggi', risk: 'tinggi' },
   { date: new Date(2026, 11, 19, 8), plot: 'Petak Utara', event: 'Tanam dicatat' },
+]
+
+// Tanggal dan angkanya sama dengan `fields` dan `history` di atas.
+export const notices: Notice[] = [
+  {
+    date: new Date(2026, 11, 30, 6),
+    title: 'Ramalan bunga berubah',
+    detail: 'Petak Utara sekarang diperkirakan berbunga 12 Feb.',
+    unread: true,
+  },
+  {
+    date: new Date(2026, 11, 23, 9),
+    title: 'Petak Tengah berisiko sedang',
+    detail: 'Jagung tetangga berbunga 14 Feb, 2 hari sebelum petakmu.',
+    risk: 'sedang',
+    unread: false,
+  },
+  {
+    date: new Date(2026, 11, 19, 9),
+    title: 'Petak Utara berisiko tinggi',
+    detail: 'Jagung tetangga berbunga 11 Feb, 1 hari sebelum petakmu.',
+    risk: 'tinggi',
+    unread: false,
+  },
 ]

@@ -7,16 +7,21 @@ import { MyFields } from '@/components/dashboard/my-fields'
 import { RiskReason } from '@/components/dashboard/risk-reason'
 import { WindCard } from '@/components/dashboard/wind-card'
 import { reveal } from '@/lib/reveal'
-import { fields, history, user, wind } from '@/lib/sample'
+import { fields, history, notices, user, wind } from '@/lib/sample'
 import type { Done } from '@/lib/types'
 
 export function Dashboard({
   done,
+  read,
   onToggleDone,
+  onRead,
   onOpen,
 }: {
   done: Done
+  /** Notifikasi sudah dibuka. */
+  read: boolean
   onToggleDone: (plot: string) => void
+  onRead: () => void
   onOpen: (page: string, plot?: string) => void
 }) {
   const openFields = useCallback(() => onOpen('kebun'), [onOpen])
@@ -26,7 +31,7 @@ export function Dashboard({
   return (
     <main className="min-h-[100dvh] pb-(--nav-space)">
       <h1 className="sr-only">Dashboard</h1>
-      <GreetingBar user={user} />
+      <GreetingBar user={user} notices={notices} read={read} onRead={onRead} />
       <div className="hero" data-dark>
         <div aria-hidden className="hero-pattern" />
         <div ref={reveal} className="reveal">

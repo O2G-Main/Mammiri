@@ -31,7 +31,10 @@ export type WindReport = {
 
 export type HistoryEntry = { date: Date; plot: string; event: string; risk?: Risk }
 
-export type User = { name: string; photo: string; unread: boolean }
+/** Tanpa `risk` berarti kabar perubahan ramalan bunga. */
+export type Notice = { date: Date; title: string; detail: string; risk?: Risk; unread: boolean }
+
+export type User = { name: string; photo: string }
 
 /** Nama petak yang tindakannya sudah dikerjakan, beserta waktunya. */
 export type Done = Record<string, Date>

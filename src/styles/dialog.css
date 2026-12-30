@@ -1,0 +1,61 @@
+/* Kartu kaca di tengah layar (ui/morph-dialog). Perubahan bentuknya dari tombol ada di
+   komponennya; di sini tampilan akhir, latar buram, dan munculnya isi. */
+.morph-dialog {
+  --dialog-width: min(22rem, 100vw - var(--page-left) - var(--page-right));
+  margin: auto;
+  width: var(--dialog-width);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background-color: var(--glass-tint-frosted);
+  -webkit-backdrop-filter: blur(16px) saturate(1.7);
+  backdrop-filter: blur(16px) saturate(1.7);
+  box-shadow: var(--glass-rim), 0 2px 6px rgb(20 38 28 / 6%), 0 20px 48px -16px rgb(20 38 28 / 28%);
+}
+/* Lebarnya tetap selama kartu membesar, jadi tulisan tidak berpindah baris. */
+.morph-dialog-body {
+  display: flex;
+  flex-direction: column;
+  width: var(--dialog-width);
+  max-height: min(34rem, 100dvh - 2 * max(24px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+}
+/* Buramnya tetap dan hanya memudar: mengubah radius blur tiap frame berat untuk HP murah. */
+.morph-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(20 38 28 / 16%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: opacity 360ms ease-out;
+}
+.morph-dialog[data-closing]::backdrop { opacity: 0; }
+@starting-style {
+  .morph-dialog[open]::backdrop { opacity: 0; }
+}
+
+/* Ikon berangkat tepat dari tengah tombol: 6px adalah jarak tepi kepala kartu. */
+.morph-dialog-icon { animation: dialog-icon 480ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+.morph-dialog-fade { transition: opacity 120ms ease-out; animation: dialog-fade 260ms ease-out 140ms backwards; }
+.morph-dialog .stagger > * { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(160ms + 55ms * var(--i, 0)) backwards; }
+.morph-dialog .stagger > :nth-child(2) { --i: 1; }
+.morph-dialog .stagger > :nth-child(n + 3) { --i: 2; }
+.morph-dialog[data-closing] .morph-dialog-icon { translate: -6px -6px; transition: translate 360ms cubic-bezier(0.4, 0, 0.1, 1); }
+.morph-dialog[data-closing] .morph-dialog-fade { opacity: 0; }
+@keyframes dialog-icon { from { translate: -6px -6px; } }
+@keyframes dialog-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-transparency: reduce) {
+  .morph-dialog { background-color: #fff; }
+  .morph-dialog::backdrop { background: rgb(20 38 28 / 55%); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .morph-dialog { animation: dialog-fade 120ms ease-out; }
+  .morph-dialog::backdrop { transition-duration: 120ms; }
+  .morph-dialog :is(.morph-dialog-icon, .morph-dialog-fade, .stagger > *) { animation: none; transition: none; }
+  .morph-dialog[data-closing] .morph-dialog-icon { translate: none; }
+}
