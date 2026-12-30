@@ -15,23 +15,18 @@ export function GlassFilter({
   map,
   width,
   height,
-  blur,
   saturation,
-  specular,
 }: {
   id: string
   map: GlassMap
   width: number
   height: number
-  blur: number
   saturation: number
-  /** Kuat kilau tepi, 0-1. */
-  specular: number
 }) {
   const area = { x: '0', y: '0', width, height }
   return (
     <filter id={id} {...area} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="blur" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.5" result="blur" />
       <feImage href={map.url} {...area} preserveAspectRatio="none" result="map" />
       {CHANNELS.flatMap(({ name, shift, values }) => [
         <feDisplacementMap
@@ -47,16 +42,7 @@ export function GlassFilter({
       ])}
       <feBlend in="r" in2="g" mode="screen" result="rg" />
       <feBlend in="rg" in2="b" mode="screen" result="refracted" />
-      <feColorMatrix in="refracted" type="saturate" values={String(saturation)} result="saturated" />
-      {map.specular && (
-        <>
-          <feImage href={map.specular} {...area} preserveAspectRatio="none" result="specularMap" />
-          <feComponentTransfer in="specularMap" result="specular">
-            <feFuncA type="linear" slope={specular} />
-          </feComponentTransfer>
-          <feComposite in="specular" in2="saturated" operator="over" />
-        </>
-      )}
+      <feColorMatrix in="refracted" type="saturate" values={String(saturation)} />
     </filter>
   )
 }

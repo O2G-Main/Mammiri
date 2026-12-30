@@ -27,7 +27,7 @@ export const GreetingBar = memo(function GreetingBar({
 
   return (
     <header ref={barRef} className="hero-bar">
-      <StatusBarColor green={onGreen} />
+      <StatusBarColor tone={onGreen ? 'green' : 'light'} />
       {/* Sebelum blur, jadi tepinya ikut diburamkan. */}
       <div ref={greenRef} aria-hidden className="hero-bar-fade" />
       <GradualBlur position="top" attached height="calc(100% + 36px)" strength={1.6} exponential={false} />

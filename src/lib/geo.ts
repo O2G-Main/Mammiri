@@ -4,18 +4,41 @@ export type Point = { x: number; y: number }
 
 /** Tingkat zoom citra. 18 = sekitar 0,6 m per piksel, cukup untuk petak yang berjarak sampai 1 km. */
 export const ZOOM = 18
-const WORLD = 256 * 2 ** ZOOM
+/** Lebar satu potongan citra, dalam piksel. */
+export const TILE = 256
+const WORLD = TILE * 2 ** ZOOM
+
+const IMAGERY = 'World_Imagery'
+export const ROADS = 'Reference/World_Transportation'
+export const PLACES = 'Reference/World_Boundaries_and_Places'
+/** Potongan peta Esri, bawaannya citra satelit. Sumbernya wajib disebut di aplikasi, lihat lib/map-layers. */
+export const tileUrl = (zoom: number, x: number, y: number, service = IMAGERY) =>
+  `https://server.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/${zoom}/${y}/${x}`
 
 /** Lintang bujur ke piksel dunia (Web Mercator), sama dengan kisi petak citra. */
-const project = ([lat, lng]: Polygon[number]): Point => ({
+export const project = ([lat, lng]: Polygon[number]): Point => ({
   x: ((lng + 180) / 360) * WORLD,
   y: ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * WORLD,
 })
+
+/** Kebalikan `project`. */
+export const unproject = ({ x, y }: Point): Polygon[number] => [
+  (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / WORLD))) * 180) / Math.PI,
+  (x / WORLD) * 360 - 180,
+]
 
 export const center = (points: Point[]): Point => ({
   x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
   y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
 })
+
+/** Apakah titik berada di dalam batas petak. */
+export const contains = (ring: Point[], p: Point) =>
+  ring.reduce((inside, a, i) => {
+    const b = ring.at(i - 1)!
+    const crosses = a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x
+    return crosses ? !inside : inside
+  }, false)
 
 const nearestOnEdge = (p: Point, a: Point, b: Point): Point => {
   const dx = b.x - a.x

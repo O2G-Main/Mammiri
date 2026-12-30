@@ -1,47 +1,24 @@
 // Diringkas dari github.com/deepraj21/opaline (MIT, lihat LICENSE-opaline).
-import { type ComponentProps, type ElementType, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { type ComponentProps, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { GlassFilter } from '@/components/ui/glass-filter'
 import { createGlassMap, type GlassMap, preloadImage, supportsLiquidGlass } from '@/lib/glass-refraction'
 import { cn } from '@/lib/utils'
 
-type LiquidGlassProps<Tag extends 'nav' | 'button'> = ComponentProps<Tag> & {
-  /** Elemen yang jadi kaca. Harus punya `position` sendiri (relative, fixed, ...). */
-  as: Tag
-  /** `frosted` = putih tipis dan sedikit buram supaya tulisan terbaca, `clear` = bening. */
-  variant?: 'clear' | 'frosted'
-  /** Bayangan lembut di luar kaca. */
-  shadow?: boolean
-  /** Kuat kilau tepi, 0-1. */
-  specular?: number
-  saturation?: number
-}
-
-/** Elemen dari kaca cair: latar di belakangnya membias di tepi. */
-export function LiquidGlass<Tag extends 'nav' | 'button'>({
-  as,
-  variant = 'clear',
-  shadow = true,
-  specular = 0.2,
-  saturation = 1.6,
-  className,
-  children,
-  ...props
-}: LiquidGlassProps<Tag>) {
-  const Host = as as ElementType
-  const host = useRef<HTMLElement>(null)
+/** Tombol dari kaca cair: latar di belakangnya membias di tepi. Harus punya `position` sendiri (relative, fixed, ...). */
+export function LiquidGlass({ saturation = 1.6, className, children, ...props }: ComponentProps<'button'> & { saturation?: number }) {
+  const host = useRef<HTMLButtonElement>(null)
   const id = useId()
   const size = useSize(host)
-  const [current, next] = useGlassMap(size, specular > 0)
-  const frosted = variant === 'frosted'
+  const [current, next] = useGlassMap(size)
 
   const filterId = (map: GlassMap) => `${id}${map.key}`
   // Safari dan Firefox tidak bisa membiaskan latar, jadi memakai buram dengan warna sedikit lebih kuat.
   const backdrop = current
     ? `url(#${filterId(current)})`
-    : `blur(${frosted ? 10 : 5}px) saturate(${saturation + 0.2}) brightness(1.04)`
+    : `blur(5px) saturate(${saturation + 0.2}) brightness(1.04)`
 
   return (
-    <Host ref={host} className={cn('isolate', className)} {...props}>
+    <button ref={host} className={cn('isolate', className)} {...props}>
       <span
         aria-hidden
         data-slot="liquid-glass-backdrop"
@@ -51,18 +28,12 @@ export function LiquidGlass<Tag extends 'nav' | 'button'>({
       <span
         aria-hidden
         data-slot="liquid-glass-tint"
-        className={cn(
-          'pointer-events-none absolute inset-0 -z-10 rounded-[inherit]',
-          frosted ? 'bg-(--glass-tint-frosted)' : 'bg-(--glass-tint)',
-        )}
+        className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-(--glass-tint)"
       />
       <span
         aria-hidden
         data-slot="liquid-glass-rim"
-        className={cn(
-          'pointer-events-none absolute inset-0 -z-10 rounded-[inherit]',
-          shadow ? '[box-shadow:var(--glass-rim),var(--glass-shadow)]' : 'shadow-(--glass-rim)',
-        )}
+        className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-(--glass-rim)"
       />
       {current && (
         <svg aria-hidden width="0" height="0" className="pointer-events-none absolute size-0">
@@ -75,16 +46,14 @@ export function LiquidGlass<Tag extends 'nav' | 'button'>({
                   map={map}
                   width={size.width}
                   height={size.height}
-                  blur={frosted ? 2 : 0.5}
                   saturation={saturation}
-                  specular={specular}
                 />
               ),
           )}
         </svg>
       )}
       {children}
-    </Host>
+    </button>
   )
 }
 
@@ -110,24 +79,24 @@ function useSize(host: RefObject<HTMLElement | null>) {
  * membias sejak frame pertama. Saat ukuran berubah, peta baru disiapkan dulu dan baru dipakai setelah
  * siap, sementara yang lama direntangkan: kacanya tidak pernah berkedip kosong.
  */
-function useGlassMap(size: { width: number; height: number; radius: number }, shiny: boolean) {
+function useGlassMap(size: { width: number; height: number; radius: number }) {
   const [current, setCurrent] = useState<GlassMap | null>(null)
   const [next, setNext] = useState<GlassMap | null>(null)
   const paintable = size.width > 0 && size.height > 0 && supportsLiquidGlass()
 
   useLayoutEffect(() => {
-    if (paintable && !current) setCurrent(createGlassMap(size, shiny))
-  }, [paintable, current, size, shiny])
+    if (paintable && !current) setCurrent(createGlassMap(size))
+  }, [paintable, current, size])
 
   const shown = current?.key
   useEffect(() => {
     if (!paintable || !shown) return
     let cancelled = false
     const timer = setTimeout(async () => {
-      const map = createGlassMap(size, shiny)
+      const map = createGlassMap(size)
       if (!map || map.key === shown) return setNext(null)
       setNext(map)
-      await Promise.all([map.url, map.specular].filter(Boolean).map(preloadImage))
+      await preloadImage(map.url)
       if (cancelled) return
       setCurrent(map)
       setNext(null)
@@ -136,7 +105,7 @@ function useGlassMap(size: { width: number; height: number; radius: number }, sh
       cancelled = true
       clearTimeout(timer)
     }
-  }, [paintable, shown, size, shiny])
+  }, [paintable, shown, size])
 
   return [current, next]
 }

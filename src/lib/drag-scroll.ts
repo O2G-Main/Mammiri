@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react'
+import { isCalm } from '@/lib/reveal'
 
 /**
  * Geser baris dengan mouse. Sentuhan jari sudah ditangani browser, jadi ini hanya
@@ -41,7 +42,7 @@ export function dragScroll(event: MouseEvent<HTMLElement>) {
     const aim = Math.sign(row.scrollLeft - startLeft) * 80
     const offsets = [...row.children].map((card) => card.getBoundingClientRect().left - edge)
     const nearest = offsets.reduce((a, b) => (Math.abs(b - aim) < Math.abs(a - aim) ? b : a))
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const calm = isCalm()
     row.scrollBy({ left: nearest, behavior: calm ? 'instant' : 'smooth' })
     setTimeout(restore, calm ? 0 : 500)
   }

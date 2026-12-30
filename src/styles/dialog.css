@@ -44,13 +44,43 @@
 .morph-dialog .stagger > * { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(160ms + 55ms * var(--i, 0)) backwards; }
 .morph-dialog .stagger > :nth-child(2) { --i: 1; }
 .morph-dialog .stagger > :nth-child(n + 3) { --i: 2; }
-.morph-dialog[data-closing] .morph-dialog-icon { translate: -6px -6px; transition: translate 360ms cubic-bezier(0.4, 0, 0.1, 1); }
+.morph-dialog[data-closing] .morph-dialog-icon { translate: var(--icon-home, -6px -6px); transition: translate 360ms cubic-bezier(0.4, 0, 0.1, 1); }
 .morph-dialog[data-closing] .morph-dialog-fade { opacity: 0; }
-@keyframes dialog-icon { from { translate: -6px -6px; } }
+@keyframes dialog-icon { from { translate: var(--icon-home, -6px -6px); } }
 @keyframes dialog-fade { from { opacity: 0; } }
 
+/* Pilihan yang tumbuh dari tombol di pojok kanan atas. Latarnya hanya diredupkan, jadi peta di
+   baliknya tetap terlihat. Jarak tepinya sama dengan .map-top-bar supaya ikonnya tidak bergeser. */
+.morph-dialog-corner {
+  --dialog-width: min(15.5rem, 100vw - var(--page-left) - var(--page-right));
+  --icon-home: 6px -6px;
+  margin: calc(env(safe-area-inset-top) + 16px) var(--page-right) auto auto;
+  color: white;
+  background-color: var(--glass-tint);
+  box-shadow: var(--glass-rim);
+}
+/* Isinya menempel di kanan, jadi yang terbuka sisi kiri dan bawahnya. */
+.morph-dialog-corner[open] { display: flex; justify-content: flex-end; }
+.morph-dialog-corner .morph-dialog-body {
+  flex: none;
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);
+}
+.morph-dialog-corner::backdrop {
+  background: rgb(5 19 12 / 32%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Garis tiga berputar jadi tanda silang, dan kembali saat ditutup. */
+.menu-lines path { transform-origin: 12px 12px; }
+.morph-dialog-corner .menu-lines path { animation: menu-lines 480ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+.morph-dialog-corner .menu-lines :nth-child(1) { transform: rotate(45deg) translateY(7px); }
+.morph-dialog-corner .menu-lines :nth-child(2) { transform: scaleX(0); }
+.morph-dialog-corner .menu-lines :nth-child(3) { transform: rotate(-45deg) translateY(-7px); }
+.morph-dialog-corner[data-closing] .menu-lines path { transform: none; transition: transform 360ms cubic-bezier(0.4, 0, 0.1, 1); }
+@keyframes menu-lines { from { transform: none; } }
+
 @media (prefers-reduced-transparency: reduce) {
-  .morph-dialog { background-color: #fff; }
+  .morph-dialog:not(.morph-dialog-corner) { background-color: #fff; }
   .morph-dialog::backdrop { background: rgb(20 38 28 / 55%); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -58,4 +88,5 @@
   .morph-dialog::backdrop { transition-duration: 120ms; }
   .morph-dialog :is(.morph-dialog-icon, .morph-dialog-fade, .stagger > *) { animation: none; transition: none; }
   .morph-dialog[data-closing] .morph-dialog-icon { translate: none; }
+  .morph-dialog-corner .menu-lines path { animation: none; }
 }

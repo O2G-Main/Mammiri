@@ -19,9 +19,6 @@ export function NotificationBell({ notices, read, onRead }: { notices: Notice[];
   return (
     <>
       <LiquidGlass
-        as="button"
-        shadow={false}
-        specular={0}
         saturation={1.15}
         data-adapt
         type="button"

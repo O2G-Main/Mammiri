@@ -1,11 +1,14 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { HomeIcon, KebunIcon, PetaIcon, RelasiIcon, RiwayatIcon } from '@/components/icons/morph-icons'
 import { GlassBottomBar, type BottomBarItem } from '@/components/ui/glass-bottom-bar'
 import { GradualBlur } from '@/components/ui/gradual-blur'
-import { fields } from '@/lib/sample'
+import { project } from '@/lib/geo'
+import { fields, wind as sampleWind } from '@/lib/sample'
 import type { Done } from '@/lib/types'
+import { useWind } from '@/lib/wind'
 import { ComingSoon } from '@/pages/coming-soon'
 import { Dashboard } from '@/pages/dashboard'
+import { Peta } from '@/pages/peta'
 import { Relasi } from '@/pages/relasi'
 
 const menu: BottomBarItem[] = [
@@ -16,6 +19,8 @@ const menu: BottomBarItem[] = [
   { value: 'riwayat', label: 'Riwayat', icon: RiwayatIcon },
 ]
 
+const farm = project(fields[0].outline[0])
+
 export function App() {
   const [page, setPage] = useState('dashboard')
   // Petak yang dibuka dari kartu di Dashboard.
@@ -23,6 +28,9 @@ export function App() {
   // ponytail: centang tindakan dan status terbaca hilang saat aplikasi dimuat ulang. Simpan ke server begitu ada akun.
   const [done, setDone] = useState<Done>({})
   const [read, setRead] = useState(false)
+  const { field, now, failed, retry } = useWind(farm)
+  // Angin dan suhu asli menggantikan contohnya begitu termuat.
+  const wind = useMemo(() => ({ ...sampleWind, ...now }), [now])
 
   // Fungsi-fungsi ini tetap sama antar render, jadi komponen ber-memo di bawahnya tidak ikut digambar ulang.
   const toggleDone = useCallback(
@@ -42,7 +50,16 @@ export function App() {
   return (
     <>
       {page === 'dashboard' ? (
-        <Dashboard done={done} read={read} onToggleDone={toggleDone} onRead={markRead} onOpen={open} />
+        <Dashboard
+          wind={wind}
+          done={done}
+          read={read}
+          onToggleDone={toggleDone}
+          onRead={markRead}
+          onOpen={open}
+        />
+      ) : page === 'peta' ? (
+        <Peta wind={wind} windField={field} windFailed={failed} onRetryWind={retry} onOpen={open} />
       ) : page === 'relasi' ? (
         <Relasi fields={fields} plot={plot} />
       ) : (

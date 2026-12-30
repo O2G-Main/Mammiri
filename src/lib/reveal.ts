@@ -14,3 +14,6 @@ export function whenVisible(element: Element, run: () => void) {
 
 /** Pasang sebagai `ref` di elemen berkelas `reveal`: elemennya muncul saat pertama terlihat. */
 export const reveal = (element: Element | null) => whenVisible(element!, () => element!.setAttribute('data-seen', ''))
+
+/** Pengguna meminta gerakan dikurangi di pengaturan HP. */
+export const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches

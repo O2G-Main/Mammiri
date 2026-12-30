@@ -7,9 +7,8 @@
   right: max(12px, env(safe-area-inset-right));
   bottom: var(--nav-bottom);
   max-width: 448px;
-  min-height: var(--nav-height);
-  padding: 10px 12px;
 }
+.nav-items { padding-inline: 12px; }
 .nav-item {
   min-height: 48px;
   touch-action: manipulation;
@@ -23,8 +22,8 @@
   .nav-bar {
     left: 8px;
     right: 8px;
-    padding-inline: 6px;
   }
+  .nav-items { padding-inline: 6px; }
 }
 
 /* Pantulan kecil tombol bulat, tanda pencetan diterima. */
@@ -37,7 +36,7 @@
    melebar jadi bar, dan menu keluar dari tengah mengikuti tepinya. Hanya lapisan kacanya yang
    berubah ukuran, tata letak tombol diam. `scale` dan `translate` dipakai terpisah dari
    `transform` supaya tidak bertabrakan dengan pantulan tombol. */
-.nav-bar > [data-slot^="liquid-glass-"] { animation: nav-open 900ms 250ms backwards; }
+.nav-bar .glass-surface__stage { animation: nav-open 900ms 250ms backwards; }
 .nav-bar .nav-featured { animation: nav-seed 420ms cubic-bezier(0.34, 1.4, 0.64, 1) 150ms backwards; }
 .nav-bar .nav-featured[aria-current="page"] {
   animation: nav-seed 420ms cubic-bezier(0.34, 1.4, 0.64, 1) 150ms backwards, nav-press 480ms ease-in-out both;
@@ -48,13 +47,16 @@
 .nav-bar .nav-label:nth-child(4) { --from: -22px; --in-delay: 620ms; }
 .nav-bar .nav-label:nth-child(5) { --from: -26px; --in-delay: 740ms; }
 @keyframes nav-open {
-  from { inset: 50%; opacity: 0; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  35% { inset: 0 calc(50% - var(--nav-height) / 2); opacity: 1; animation-timing-function: cubic-bezier(0.3, 1.15, 0.4, 1); }
+  from { clip-path: inset(50% round 34px); opacity: 0; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  35% { clip-path: inset(0 calc(50% - var(--nav-height) / 2) round 34px); opacity: 1; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  85% { clip-path: inset(0 round 34px); }
+  /* Lebih lebar dari bar supaya bayangannya ikut terlihat. */
+  to { clip-path: inset(-40px round 74px); }
 }
 @keyframes nav-seed { from { scale: 0; } }
 @keyframes nav-emerge { from { opacity: 0; translate: var(--from); scale: 0.7; } }
 @media (prefers-reduced-motion: reduce) {
-  .nav-bar > [data-slot^="liquid-glass-"],
+  .nav-bar .glass-surface__stage,
   .nav-bar .nav-label,
   .nav-bar .nav-featured,
   .nav-bar .nav-featured[aria-current="page"] { animation: none; }

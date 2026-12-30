@@ -7,16 +7,18 @@ import { MyFields } from '@/components/dashboard/my-fields'
 import { RiskReason } from '@/components/dashboard/risk-reason'
 import { WindCard } from '@/components/dashboard/wind-card'
 import { reveal } from '@/lib/reveal'
-import { fields, history, notices, user, wind } from '@/lib/sample'
-import type { Done } from '@/lib/types'
+import { fields, history, notices, user } from '@/lib/sample'
+import type { Done, WindReport } from '@/lib/types'
 
 export function Dashboard({
+  wind,
   done,
   read,
   onToggleDone,
   onRead,
   onOpen,
 }: {
+  wind: WindReport
   done: Done
   /** Notifikasi sudah dibuka. */
   read: boolean

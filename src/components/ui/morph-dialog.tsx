@@ -1,5 +1,7 @@
 import { type ReactNode, useId, useLayoutEffect, useRef } from 'react'
 import { CloseIcon } from '@/components/icons/line-icons'
+import { isCalm } from '@/lib/reveal'
+import { cn } from '@/lib/utils'
 
 /** Letak, ukuran, dan warna elemen kaca saat ini, sebagai satu keyframe. */
 function shapeOf(element: HTMLElement): Keyframe {
@@ -21,25 +23,28 @@ function shapeOf(element: HTMLElement): Keyframe {
   }
 }
 
-const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-
 /**
  * Kartu kaca putih di tengah layar dengan latar buram. Tombol yang dipencet (`from`) berubah bentuk
  * jadi kartunya, dan kembali jadi tombol saat ditutup. `icon` harus sama dengan ikon tombolnya.
+ * Dengan `corner` kartunya gelap dan tumbuh dari tombol di pojok kanan atas, latarnya tetap terlihat,
+ * dan ikon tombolnya sendiri yang jadi tombol tutup.
  * Pasang hanya selama terbuka; `onClose` dipanggil setelah animasi tutup selesai.
  */
 export function MorphDialog({
   from,
   title,
   icon,
+  corner = false,
   onClose,
   children,
 }: {
   from: HTMLElement
   title: string
   icon: ReactNode
+  corner?: boolean
   onClose: () => void
-  children: ReactNode
+  /** Bentuk fungsi menerima `close`, untuk isi yang menutup kartunya sendiri. */
+  children: ReactNode | ((close: () => void) => ReactNode)
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
@@ -76,7 +81,7 @@ export function MorphDialog({
     <dialog
       ref={ref}
       aria-labelledby={id}
-      className="morph-dialog"
+      className={cn('morph-dialog', corner && 'morph-dialog-corner glass-night')}
       onClose={onClose}
       onCancel={(e) => {
         e.preventDefault()
@@ -87,20 +92,33 @@ export function MorphDialog({
     >
       <div className="morph-dialog-body">
         <header className="flex shrink-0 items-center p-[6px]">
-          <span className="morph-dialog-icon grid size-[44px] shrink-0 place-items-center">{icon}</span>
-          <h2 id={id} className="morph-dialog-fade min-w-0 flex-1 text-[0.9375rem] font-semibold tracking-[-0.01em]">
+          {!corner && <span className="morph-dialog-icon grid size-[44px] shrink-0 place-items-center">{icon}</span>}
+          <h2
+            id={id}
+            className={cn('morph-dialog-fade min-w-0 flex-1 text-[0.9375rem] font-semibold tracking-[-0.01em]', corner && 'pl-[10px]')}
+          >
             {title}
           </h2>
           <button
             type="button"
             aria-label="Tutup"
             onClick={close}
-            className="morph-dialog-fade grid size-[44px] shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full text-(--ink-soft) outline-none focus-visible:ring-2 focus-visible:ring-(--ink)"
+            className={cn(
+              'grid size-[44px] shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-current',
+              corner ? 'morph-dialog-icon' : 'morph-dialog-fade text-(--ink-soft)',
+            )}
           >
-            <CloseIcon />
+            {corner ? icon : <CloseIcon />}
           </button>
         </header>
-        <div className="morph-dialog-fade min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:none] px-[16px] pb-[8px]">{children}</div>
+        <div
+          className={cn(
+            'morph-dialog-fade min-h-0 overflow-y-auto overscroll-contain pb-[8px] [scrollbar-width:none]',
+            corner ? 'px-[8px]' : 'px-[16px]',
+          )}
+        >
+          {typeof children === 'function' ? children(close) : children}
+        </div>
       </div>
     </dialog>
   )

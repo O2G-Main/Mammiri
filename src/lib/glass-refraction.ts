@@ -10,16 +10,12 @@ export type GlassMap = {
   url: string
   /** Nilai `scale` feDisplacementMap: 2 x geseran terjauh dalam px. */
   scale: number
-  /** Gambar kilau di sepanjang tepi. */
-  specular: string
 }
 
 /** Indeks bias kaca jendela. */
 const IOR = 1.5
 /** Tebal kaca dibanding lebar tepinya. */
 const THICKNESS = 1.4
-/** Arah datang cahaya untuk kilau: -60 derajat, dari kanan atas. */
-const LIGHT = { x: Math.cos(-Math.PI / 3), y: Math.sin(-Math.PI / 3) }
 const SAMPLES = 128
 const MAX_SIZE = 480
 
@@ -74,10 +70,10 @@ function paintRoundedRect({ width, height, radius }: Size, paint: Paint) {
 
 const cache = new Map<string, GlassMap>()
 
-/** Peta bias dan kilau untuk satu ukuran elemen. `null` kalau kanvas tidak tersedia. */
-export function createGlassMap(size: Size, shiny: boolean): GlassMap | null {
+/** Peta bias untuk satu ukuran elemen. `null` kalau kanvas tidak tersedia. */
+export function createGlassMap(size: Size): GlassMap | null {
   const { width, height, radius } = size
-  const key = [width, height, radius].map(Math.round).join('-') + (shiny ? '-kilau' : '')
+  const key = [width, height, radius].map(Math.round).join('-')
   const cached = cache.get(key)
   if (cached) return cached
 
@@ -96,19 +92,8 @@ export function createGlassMap(size: Size, shiny: boolean): GlassMap | null {
   })
   if (!url) return null
 
-  // Paling terang di tepi yang menghadap cahaya dan di seberangnya.
-  const specular = shiny
-    ? paintRoundedRect(size, (distance, nx, ny) => {
-        if (distance <= 0 || distance >= bezel) return [255, 255, 255, 0]
-        const slope = slopeAt(Math.max(distance / bezel, 1e-3))
-        const tilt = slope / Math.hypot(1, slope)
-        const facing = Math.abs(nx * LIGHT.x + ny * LIGHT.y)
-        return [255, 255, 255, Math.pow(facing, 3) * Math.pow(tilt, 0.6) * 255]
-      })
-    : ''
-
   if (cache.size > 16) cache.clear()
-  const map = { key, url, scale: max * 2, specular }
+  const map = { key, url, scale: max * 2 }
   cache.set(key, map)
   return map
 }

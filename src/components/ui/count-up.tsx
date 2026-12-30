@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { whenVisible } from '@/lib/reveal'
+import { isCalm, whenVisible } from '@/lib/reveal'
 
 const DURATION = 900
 
@@ -15,7 +15,7 @@ export function CountUp({ text }: { text: string }) {
   useLayoutEffect(() => {
     const element = ref.current!
     const goals = text.match(/\d+/g)?.map(Number)
-    if (!goals || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!goals || isCalm()) return
     const old = previous.current?.match(/\d+/g)?.map(Number)
     const starts = old?.length === goals.length ? old : goals.map(() => 0)
     const show = (progress: number) => {

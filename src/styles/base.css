@@ -28,10 +28,9 @@
   --glass-tint: oklch(1 0 0 / 14%);
   --glass-tint-frosted: oklch(1 0 0 / 82%);
   --glass-rim: inset 1px 1px 0 -0.5px oklch(1 0 0 / 85%), inset -1px -1px 0 -0.5px oklch(1 0 0 / 55%), inset 0 0 0 0.5px oklch(1 0 0 / 40%), inset 0 0 12px -4px oklch(1 0 0 / 60%);
-  --glass-shadow: 0 1px 2px oklch(0 0 0 / 3%), 0 8px 32px -4px oklch(0 0 0 / 8%);
-  --nav-active: oklch(0 0 0);
+  --nav-active: white;
   --nav-featured: radial-gradient(circle closest-side, #43932c 50%, #5cab33 78%, #6cb837);
-  --nav-inactive: oklch(0.48 0 0);
+  --nav-inactive: rgb(255 255 255 / 72%);
 
   /* Jarak layar. env() menghindari poni, sudut bulat, dan garis gestur HP. */
   --page-left: max(16px, env(safe-area-inset-left));

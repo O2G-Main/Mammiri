@@ -1,6 +1,6 @@
 import { Page } from '@/components/ui/page'
 
-/** Pengganti sementara untuk Kebun Saya, Peta, dan Riwayat. */
+/** Pengganti sementara untuk Kebun Saya dan Riwayat. */
 export function ComingSoon() {
   return (
     <Page className="grid place-items-center">

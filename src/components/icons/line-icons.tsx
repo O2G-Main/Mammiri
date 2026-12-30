@@ -41,6 +41,11 @@ export const LocationIcon = lineIcon(
 )
 export const ChevronRightIcon = lineIcon('M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18', 18)
 export const ChevronLeftIcon = lineIcon('M15 6C15 6 9.00001 10.4189 9 12C8.99999 13.5812 15 18 15 18', 18)
+export const ArrowUpRightIcon = lineIcon(
+  'M9 6.65032C9 6.65032 15.9383 6.10759 16.9154 7.08463C17.8924 8.06167 17.3496 15 17.3496 15M16.5 7.5L6.5 17.5',
+  20,
+)
+export const CheckIcon = lineIcon('M5 14L8.5 17.5L19 6.5', 18)
 export const CloseIcon = lineIcon('M18 6L6 18M18 18L6 6', 20)
 
 const BELL =
@@ -61,6 +66,19 @@ export function BellIcon({ unread }: { unread: boolean }) {
         <path d="M15.5 18C15.5 19.933 13.933 21.5 12 21.5C10.067 21.5 8.5 19.933 8.5 18" />
       </g>
       {unread && <circle cx="18" cy="5.5" r="3.4" stroke="none" />}
+    </Icon>
+  )
+}
+
+/** Garis tiga. Di dalam kartu menu (.morph-dialog-corner) garisnya berputar jadi tanda silang. */
+export function MenuIcon() {
+  return (
+    <Icon>
+      <g className="menu-lines">
+        <path d="M4 5L20 5" />
+        <path d="M4 12L20 12" />
+        <path d="M4 19L20 19" />
+      </g>
     </Icon>
   )
 }
