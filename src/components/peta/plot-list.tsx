@@ -1,23 +1,29 @@
 import { type CSSProperties, memo, useEffectEvent, useLayoutEffect, useRef } from 'react'
 import { ArrowUpRightIcon } from '@/components/icons/line-icons'
+import { RiskChip } from '@/components/risk-chip'
 import { CountUp } from '@/components/ui/count-up'
 import { compassName } from '@/lib/compass'
 import { shortDate } from '@/lib/dates'
 import { dragScroll } from '@/lib/drag-scroll'
-import { compare, riskColor } from '@/lib/fields'
+import { compare } from '@/lib/fields'
 import { isCalm, reveal } from '@/lib/reveal'
 import type { Field } from '@/lib/types'
 
-/** Kartu petak di bawah peta. Kartu yang berhenti di tengah jadi petak yang dipilih, begitu juga sebaliknya. */
+/**
+ * Kartu petak di bawah peta. Kartu yang berhenti di tengah jadi petak yang dipilih, begitu juga sebaliknya.
+ * Memencet kartunya membuka panel petak itu.
+ */
 export const PlotList = memo(function PlotList({
   fields,
   selected,
   onSelect,
+  onOpen,
   onOpenGraph,
 }: {
   fields: Field[]
   selected: string
   onSelect: (name: string) => void
+  onOpen: (name: string) => void
   onOpenGraph: (name: string) => void
 }) {
   const ref = useRef<HTMLUListElement>(null)
@@ -59,7 +65,7 @@ export const PlotList = memo(function PlotList({
       className="plot-list swipe-row swipe-snap"
     >
       {fields.map((field, i) => (
-        <PlotCard key={field.name} field={field} active={i === index} order={i} onSelect={onSelect} onOpenGraph={onOpenGraph} />
+        <PlotCard key={field.name} field={field} active={i === index} order={i} onOpen={onOpen} onOpenGraph={onOpenGraph} />
       ))}
     </ul>
   )
@@ -76,13 +82,13 @@ function PlotCard({
   field,
   active,
   order,
-  onSelect,
+  onOpen,
   onOpenGraph,
 }: {
   field: Field
   active: boolean
   order: number
-  onSelect: (name: string) => void
+  onOpen: (name: string) => void
   onOpenGraph: (name: string) => void
 }) {
   const { days, meters, bearing } = compare(field)
@@ -104,19 +110,15 @@ function PlotCard({
             {/* Seluruh kartu bisa dipencet lewat lapisan ::after tombol ini. */}
             <button
               type="button"
-              aria-pressed={active}
-              onClick={() => onSelect(field.name)}
+              aria-haspopup="dialog"
+              aria-current={active}
+              onClick={() => onOpen(field.name)}
               className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-white"
             >
               {field.name}
             </button>
           </h2>
-          <span
-            style={{ '--glass-color': riskColor[field.risk] } as CSSProperties}
-            className="glass-risk shrink-0 rounded-full px-[10px] py-[4px] text-[min(0.6875rem,16px)] leading-snug font-semibold"
-          >
-            Risiko {field.risk}
-          </span>
+          <RiskChip risk={field.risk} className="shrink-0" />
         </div>
         <button
           type="button"

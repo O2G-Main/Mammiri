@@ -35,6 +35,7 @@ export function MorphDialog({
   title,
   icon,
   corner = false,
+  night = corner,
   onClose,
   children,
 }: {
@@ -42,6 +43,8 @@ export function MorphDialog({
   title: string
   icon: ReactNode
   corner?: boolean
+  /** Kaca gelap, untuk di atas peta. */
+  night?: boolean
   onClose: () => void
   /** Bentuk fungsi menerima `close`, untuk isi yang menutup kartunya sendiri. */
   children: ReactNode | ((close: () => void) => ReactNode)
@@ -81,7 +84,7 @@ export function MorphDialog({
     <dialog
       ref={ref}
       aria-labelledby={id}
-      className={cn('morph-dialog', corner && 'morph-dialog-corner glass-night')}
+      className={cn('morph-dialog', night && 'morph-dialog-night glass-night', corner && 'morph-dialog-corner')}
       onClose={onClose}
       onCancel={(e) => {
         e.preventDefault()

@@ -1,21 +1,15 @@
 import { type CSSProperties, memo, useMemo, useState } from 'react'
-import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/line-icons'
 import { Card } from '@/components/ui/card'
 import { GlassSelect } from '@/components/ui/glass-select'
-import { fullDate, monthName, sameDay, shortDate } from '@/lib/dates'
+import { MonthGrid } from '@/components/ui/month-grid'
+import { fullDate, sameDay, shortDate, startOfMonth } from '@/lib/dates'
 import { neighborName } from '@/lib/fields'
 import type { Field } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 const ALL = 'Semua petak'
-const WEEKDAYS = ['S', 'S', 'R', 'K', 'J', 'S', 'M']
 
 const firstFlowering = (fields: Field[]) => new Date(Math.min(...fields.map((f) => +f.flowering)))
-const startOfMonth = (date: Date, step = 0) => new Date(date.getFullYear(), date.getMonth() + step, 1)
-const daysIn = (month: Date) =>
-  Array.from({ length: new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate() }, (_, i) =>
-    new Date(month.getFullYear(), month.getMonth(), i + 1),
-  )
 const floweringOn = (fields: Field[], date: Date) =>
   fields.flatMap((f) => [
     ...(sameDay(f.flowering, date) ? [f.name] : []),
@@ -32,7 +26,6 @@ export const FloweringCalendar = memo(function FloweringCalendar({ fields: allFi
   const [selected, setSelected] = useState(() => firstFlowering(allFields))
   const [month, setMonth] = useState(() => startOfMonth(selected))
   const fields = useMemo(() => allFields.filter((f) => plot === ALL || f.name === plot), [allFields, plot])
-  const days = useMemo(() => daysIn(month), [month])
   const events = floweringOn(fields, selected)
 
   // Langsung lompat ke tanggal berbunga petak yang dipilih.
@@ -51,39 +44,9 @@ export const FloweringCalendar = memo(function FloweringCalendar({ fields: allFi
         <GlassSelect label="Pilih petak" value={plot} options={[ALL, ...allFields.map((f) => f.name)]} onChange={choosePlot} />
       }
     >
-      <div className="mt-[4px] flex items-center justify-between">
-        <p
-          key={+month}
-          aria-live="polite"
-          className="month-in text-[min(1.5rem,10cqi)] leading-tight font-semibold tracking-[-0.02em]"
-        >
-          {monthName(month)} <span className="text-[0.55em] font-normal tracking-normal text-(--ink-soft)">{month.getFullYear()}</span>
-        </p>
-        <div className="-mr-[10px] flex shrink-0">
-          {([-1, 1] as const).map((step) => (
-            <button
-              key={step}
-              type="button"
-              aria-label={step < 0 ? 'Bulan sebelumnya' : 'Bulan berikutnya'}
-              onClick={() => setMonth((m) => startOfMonth(m, step))}
-              className="grid size-[44px] cursor-pointer touch-manipulation place-items-center rounded-full text-(--ink-soft) outline-none focus-visible:ring-2 focus-visible:ring-(--ink) active:bg-black/6"
-            >
-              {step < 0 ? <ChevronLeftIcon /> : <ChevronRightIcon />}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-[4px] grid grid-cols-7 text-center text-[min(0.8125rem,6cqi)] tabular-nums">
-        {WEEKDAYS.map((name, i) => (
-          <span key={i} aria-hidden className="pb-[4px] text-[0.85em] font-medium text-(--ink-soft)">
-            {name}
-          </span>
-        ))}
-        {days.map((date) => (
-          <CalendarDay key={+date} date={date} fields={fields} selected={sameDay(date, selected)} onSelect={setSelected} />
-        ))}
-      </div>
+      <MonthGrid month={month} onMonth={setMonth}>
+        {(date) => <CalendarDay date={date} fields={fields} selected={sameDay(date, selected)} onSelect={setSelected} />}
+      </MonthGrid>
 
       <div className="mt-[10px] border-t border-black/10 pt-[12px]">
         <p aria-live="polite" className="text-[0.8125rem] leading-snug text-pretty">
@@ -117,8 +80,6 @@ const CalendarDay = memo(function CalendarDay({
       aria-pressed={selected}
       aria-label={fullDate(date) + (mark ? `, ${floweringOn(fields, date).join(', ')} berbunga` : '')}
       onClick={() => onSelect(date)}
-      // Minggu dimulai hari Senin.
-      style={{ gridColumnStart: day > 1 ? undefined : ((date.getDay() + 6) % 7) + 1 }}
       className="group grid cursor-pointer touch-manipulation place-items-center py-[2px] outline-none"
     >
       <span

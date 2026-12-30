@@ -49,15 +49,23 @@
 @keyframes dialog-icon { from { translate: var(--icon-home, -6px -6px); } }
 @keyframes dialog-fade { from { opacity: 0; } }
 
+/* Kaca gelap. Lebih pekat dari kartu di peta karena isinya tulisan kecil. */
+.morph-dialog-night {
+  --glass-tint: rgb(14 32 22 / 58%);
+  --ink: white;
+  --ink-soft: rgb(255 255 255 / 82%);
+  --icon-home: -10px -10px;
+  background-color: var(--glass-tint);
+  box-shadow: var(--glass-rim);
+}
+
 /* Pilihan yang tumbuh dari tombol di pojok kanan atas. Latarnya hanya diredupkan, jadi peta di
    baliknya tetap terlihat. Jarak tepinya sama dengan .map-top-bar supaya ikonnya tidak bergeser. */
 .morph-dialog-corner {
   --dialog-width: min(15.5rem, 100vw - var(--page-left) - var(--page-right));
   --icon-home: 6px -6px;
+  --glass-tint: rgb(14 32 22 / 30%);
   margin: calc(env(safe-area-inset-top) + 16px) var(--page-right) auto auto;
-  color: white;
-  background-color: var(--glass-tint);
-  box-shadow: var(--glass-rim);
 }
 /* Isinya menempel di kanan, jadi yang terbuka sisi kiri dan bawahnya. */
 .morph-dialog-corner[open] { display: flex; justify-content: flex-end; }
@@ -80,7 +88,8 @@
 @keyframes menu-lines { from { transform: none; } }
 
 @media (prefers-reduced-transparency: reduce) {
-  .morph-dialog:not(.morph-dialog-corner) { background-color: #fff; }
+  .morph-dialog:not(.morph-dialog-night) { background-color: #fff; }
+  .morph-dialog-night { --glass-tint: rgb(12 27 19); }
   .morph-dialog::backdrop { background: rgb(20 38 28 / 55%); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {

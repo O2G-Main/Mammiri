@@ -23,7 +23,11 @@
   --risk-high: #a82412;
   --risk-medium: #7f4e00;
   --risk-low: #0f5c32;
+  --risk-high-light: #ff9279;
+  --risk-medium-light: #f3be57;
+  --risk-low-light: #93dd6c;
   --plot-own: #a5ec5f;
+  --wind-bar: #a9dcec;
   --map-empty: #66784f;
   --glass-tint: oklch(1 0 0 / 14%);
   --glass-tint-frosted: oklch(1 0 0 / 82%);

@@ -49,6 +49,7 @@
 
 /* Bar, kartu, dan bayangan gelap atas bawah di atas peta. Sentuhan di sela-selanya tetap sampai ke peta. */
 .map-overlay {
+  --card: min(19.5rem, 100vw - 56px);
   position: absolute;
   z-index: 1;
   inset: 0;
@@ -56,8 +57,9 @@
   flex-direction: column;
   padding-bottom: calc(var(--nav-space) - 4px);
   pointer-events: none;
+  --shade-top: linear-gradient(rgb(5 19 12 / 94%), rgb(5 19 12 / 68%) calc(env(safe-area-inset-top) + 52px), rgb(5 19 12 / 24%) calc(env(safe-area-inset-top) + 120px), transparent calc(env(safe-area-inset-top) + 220px));
   background:
-    linear-gradient(rgb(5 19 12 / 94%), rgb(5 19 12 / 68%) calc(env(safe-area-inset-top) + 52px), rgb(5 19 12 / 24%) calc(env(safe-area-inset-top) + 120px), transparent calc(env(safe-area-inset-top) + 220px)),
+    var(--shade-top),
     linear-gradient(to top, rgb(5 19 12 / 94%), rgb(5 19 12 / 66%) calc(var(--nav-space) - 6px), rgb(5 19 12 / 30%) calc(var(--nav-space) + 70px), rgb(5 19 12 / 14%) calc(var(--nav-space) + 150px), transparent calc(var(--nav-space) + 240px));
 }
 /* Huruf di atas peta ikut membesar, lalu berhenti sebelum petanya habis tertutup. */
@@ -82,7 +84,6 @@
 }
 
 .plot-list.swipe-row {
-  --card: min(19.5rem, 100vw - 56px);
   --side: calc((100vw - var(--card)) / 2);
   flex: none;
   gap: 10px;

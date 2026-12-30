@@ -18,6 +18,11 @@ export const clock = formatter({ hour: '2-digit', minute: '2-digit' })
 
 export const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
 
+/** Tanggal 1, `step` bulan dari `date`. */
+export const startOfMonth = (date: Date, step = 0) => new Date(date.getFullYear(), date.getMonth() + step, 1)
+
+export const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+
 /** Selisih hari kalender, positif kalau `to` sesudah `from`. Jam diabaikan. */
 export const daysBetween = (from: Date, to: Date) =>
   (Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) -

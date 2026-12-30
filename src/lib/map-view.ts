@@ -105,8 +105,13 @@ export function useMapView({
         setView(live)
       })
     }
+    let measured: Size | undefined
     const measure = () => {
-      setSize(screen())
+      const now = screen()
+      // Hanya jendelanya yang berubah, misalnya panel petak dibuka: petaknya meluncur ke tengah jendela yang baru.
+      if (framed && measured?.width === now.width && measured.height === now.height) return show.current!(framed)
+      measured = now
+      setSize(now)
       live = framed ? goal(framed) : within(live)
       setView(live)
     }
@@ -126,6 +131,7 @@ export function useMapView({
     show.current = (next) => {
       framed = next
       const [from, to] = [live, goal(next)]
+      if (from.zoom === to.zoom && from.x === to.x && from.y === to.y) return
       if (isCalm()) return put(to)
       const duration = 700 + Math.abs(to.zoom - from.zoom) * 90
       let time = 0
