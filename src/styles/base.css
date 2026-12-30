@@ -1,0 +1,61 @@
+/* Satu huruf untuk semua HP, ikut dibundel. Hanya set Latin, cukup untuk Indonesia. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --app-bg: #f6f6f6;
+  --hero-top: #12492d;
+  --ink: #14261c;
+  --ink-soft: #55625a;
+  /* Hijau palet, dibuat cukup gelap supaya tulisan putih kecil tetap terbaca. */
+  --accent: linear-gradient(100deg in oklab, #1a6236, #3c7f2a);
+  --shadow-card: 0 2px 4px rgb(4 38 24 / 6%), 0 10px 24px -6px rgb(4 38 24 / 22%);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 10px -2px rgb(0 0 0 / 8%);
+  --risk-high: #a82412;
+  --risk-medium: #7f4e00;
+  --risk-low: #0f5c32;
+  --plot-own: #a5ec5f;
+  --map-empty: #66784f;
+  --glass-tint: oklch(1 0 0 / 14%);
+  --glass-tint-frosted: oklch(1 0 0 / 82%);
+  --glass-rim: inset 1px 1px 0 -0.5px oklch(1 0 0 / 85%), inset -1px -1px 0 -0.5px oklch(1 0 0 / 55%), inset 0 0 0 0.5px oklch(1 0 0 / 40%), inset 0 0 12px -4px oklch(1 0 0 / 60%);
+  --glass-shadow: 0 1px 2px oklch(0 0 0 / 3%), 0 8px 32px -4px oklch(0 0 0 / 8%);
+  --nav-active: oklch(0 0 0);
+  --nav-featured: radial-gradient(circle closest-side, #43932c 50%, #5cab33 78%, #6cb837);
+  --nav-inactive: oklch(0.48 0 0);
+
+  /* Jarak layar. env() menghindari poni, sudut bulat, dan garis gestur HP. */
+  --page-left: max(16px, env(safe-area-inset-left));
+  --page-right: max(16px, env(safe-area-inset-right));
+  --nav-height: 68px;
+  --nav-bottom: max(12px, env(safe-area-inset-bottom));
+  /* Ruang yang harus kosong di dasar halaman supaya isi tidak tertutup bar. */
+  --nav-space: calc(var(--nav-height) + var(--nav-bottom) + 16px);
+}
+
+html {
+  scroll-padding-top: calc(env(safe-area-inset-top) + 80px);
+  scroll-padding-bottom: var(--nav-space);
+  -webkit-tap-highlight-color: transparent;
+  /* Seperti aplikasi HP: halaman tetap bisa digulir, bar gulirnya tidak tampil. */
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar { display: none; }
+
+body {
+  background: var(--app-bg);
+}
+
+.page {
+  min-height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) var(--page-right) var(--nav-space) var(--page-left);
+}

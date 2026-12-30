@@ -1,0 +1,95 @@
+/* Mengaburkan dan menggelapkan citra di keempat sisi, jadi yang tajam hanya area
+   petak. Mask-nya gabungan pudar mendatar dan pudar tegak. */
+.map-focus {
+  --mask:
+    linear-gradient(to right, #000, rgb(0 0 0 / 70%) calc(var(--left) * 0.5), transparent var(--left), transparent var(--right), rgb(0 0 0 / 70%) calc(50% + var(--right) * 0.5), #000),
+    linear-gradient(#000, rgb(0 0 0 / 70%) calc(var(--top) * 0.5), transparent var(--top), transparent var(--bottom), #000 calc(var(--bottom) + 14%));
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  background: rgb(4 38 24 / 48%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+}
+
+/* Titik ujung garis jarak: bulatan kecil di dalam cincin gelap tembus pandang. */
+.map-node {
+  position: absolute;
+  z-index: 2;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  box-shadow: 0 0 0 3px rgb(8 30 14 / 55%);
+}
+/* Penanda kaca di tengah petak: jagung untuk petak sendiri, orang untuk tetangga. */
+.map-mark {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.map-mark svg {
+  width: 14px;
+  height: 14px;
+}
+.map-label-tail::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% -1px;
+  border: 4px solid transparent;
+  border-top-color: white;
+  border-bottom-width: 0;
+}
+
+/* Teks di atas citra. Overlay hitam kehijauan mulai samar di atas teks, lalu cukup
+   pekat begitu sampai di judul supaya tulisan putih selalu terbaca. */
+.map-caption::before {
+  --fade: 56px;
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  bottom: 0;
+  height: calc(100% + var(--fade));
+  background: linear-gradient(
+    rgb(4 38 24 / 0%),
+    rgb(4 38 24 / 12%) calc(var(--fade) * 0.3),
+    rgb(4 38 24 / 42%) calc(var(--fade) * 0.62),
+    rgb(4 38 24 / 62%) var(--fade),
+    rgb(4 38 24 / 74%) calc(var(--fade) + 34px),
+    rgb(4 38 24 / 84%)
+  );
+}
+.map-caption {
+  position: relative;
+}
+.map-caption > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Label risiko dari kaca berwarna di atas citra. Warnanya cukup pekat supaya
+   tulisan putih tetap terbaca di tanah terang maupun daun gelap. */
+.glass-risk,
+.map-mark {
+  color: white;
+  background: color-mix(in srgb, var(--glass-color) 64%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(1.5);
+  backdrop-filter: blur(8px) saturate(1.5);
+  box-shadow: inset 1px 1px 0 -0.5px rgb(255 255 255 / 55%), inset -1px -1px 0 -0.5px rgb(255 255 255 / 28%), inset 0 0 8px -3px rgb(255 255 255 / 45%), 0 2px 8px -2px rgb(0 0 0 / 25%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-risk,
+  .map-mark {
+    background: var(--glass-color);
+  }
+}

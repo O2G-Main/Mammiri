@@ -1,0 +1,61 @@
+/* Ukuran bar sengaja px: tetap sama walau huruf HP diperbesar. Tulisannya ikut
+   membesar, tapi berhenti sebelum menyentuh menu sebelahnya. 60px = kolom Peta, 23.2 = 4 kolom x 5.8em,
+   cukup untuk "Kebun Saya" di font yang lebar. */
+.nav-bar {
+  container-type: inline-size;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: var(--nav-bottom);
+  max-width: 448px;
+  min-height: var(--nav-height);
+  padding: 10px 12px;
+}
+.nav-item {
+  min-height: 48px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nav-label {
+  font-size: min(0.625rem, calc((100cqi - 60px) / 23.2));
+}
+@media (max-width: 359px) {
+  .nav-bar {
+    left: 8px;
+    right: 8px;
+    padding-inline: 6px;
+  }
+}
+
+/* Pantulan kecil tombol bulat, tanda pencetan diterima. */
+@keyframes nav-press {
+  30% { transform: scale(0.86); }
+  65% { transform: scale(1.08); }
+}
+
+/* Saat aplikasi dibuka: tombol hijau muncul dulu, kacanya membulat di sekelilingnya lalu
+   melebar jadi bar, dan menu keluar dari tengah mengikuti tepinya. Hanya lapisan kacanya yang
+   berubah ukuran, tata letak tombol diam. `scale` dan `translate` dipakai terpisah dari
+   `transform` supaya tidak bertabrakan dengan pantulan tombol. */
+.nav-bar > [data-slot^="liquid-glass-"] { animation: nav-open 900ms 250ms backwards; }
+.nav-bar .nav-featured { animation: nav-seed 420ms cubic-bezier(0.34, 1.4, 0.64, 1) 150ms backwards; }
+.nav-bar .nav-featured[aria-current="page"] {
+  animation: nav-seed 420ms cubic-bezier(0.34, 1.4, 0.64, 1) 150ms backwards, nav-press 480ms ease-in-out both;
+}
+.nav-bar .nav-label { animation: nav-emerge 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--in-delay) backwards; }
+.nav-bar .nav-label:nth-child(1) { --from: 26px; --in-delay: 740ms; }
+.nav-bar .nav-label:nth-child(2) { --from: 22px; --in-delay: 620ms; }
+.nav-bar .nav-label:nth-child(4) { --from: -22px; --in-delay: 620ms; }
+.nav-bar .nav-label:nth-child(5) { --from: -26px; --in-delay: 740ms; }
+@keyframes nav-open {
+  from { inset: 50%; opacity: 0; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  35% { inset: 0 calc(50% - var(--nav-height) / 2); opacity: 1; animation-timing-function: cubic-bezier(0.3, 1.15, 0.4, 1); }
+}
+@keyframes nav-seed { from { scale: 0; } }
+@keyframes nav-emerge { from { opacity: 0; translate: var(--from); scale: 0.7; } }
+@media (prefers-reduced-motion: reduce) {
+  .nav-bar > [data-slot^="liquid-glass-"],
+  .nav-bar .nav-label,
+  .nav-bar .nav-featured,
+  .nav-bar .nav-featured[aria-current="page"] { animation: none; }
+}

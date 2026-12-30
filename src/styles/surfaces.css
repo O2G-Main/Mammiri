@@ -1,0 +1,33 @@
+/* Kaca putih. Latar halaman polos, jadi kesan kacanya dari kilau putih yang memudar
+   ke abu-abu tipis dan tepi yang menangkap cahaya, bukan dari backdrop-filter. */
+.glass-card {
+  background: linear-gradient(150deg, #fff 30%, #f1f3f2 72%, #fbfcfb);
+  box-shadow: inset 0 0 0 1px #fff, 0 0 0 0.5px rgb(20 38 28 / 6%), 0 1px 2px rgb(20 38 28 / 3%), 0 6px 18px -8px rgb(20 38 28 / 8%);
+}
+.month-in { animation: month-in 300ms ease-out; }
+@keyframes month-in {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .month-in { animation: none; }
+}
+
+/* Tanggal petak sendiri berbunga: gradasi tombol Peta dengan tepi kaca. Tengahnya
+   sedikit lebih gelap dari Peta karena angkanya kecil (kontras putih 4,5:1). */
+.glass-bloom {
+  background: radial-gradient(circle closest-side, #377f25 50%, #55a530 80%, #6cb837) border-box;
+  --bloom-rim: inset 1px 1px 0 -0.5px rgb(255 255 255 / 75%), inset -1px -1px 0 -0.5px rgb(255 255 255 / 40%), inset 0 0 7px -2px rgb(255 255 255 / 65%);
+  box-shadow: var(--bloom-rim), 0 2px 4px rgb(20 38 28 / 8%), 0 6px 14px -3px rgb(38 92 28 / 38%);
+}
+/* Tanggal yang dipilih: cincin putih. Kartunya juga putih, jadi bayangan
+   lembut di luar cincin yang membuatnya terlihat. */
+.day-picked {
+  outline: 3px solid white;
+  box-shadow: var(--bloom-rim, 0 0 transparent), 0 0 0 3.5px rgb(20 38 28 / 12%), 0 3px 8px 3px rgb(20 38 28 / 14%), 0 8px 18px 1px rgb(20 38 28 / 20%);
+}
+.day-picked:not(.glass-bloom) { background: white; }
+/* Dipilih tapi tidak ada yang berbunga: kaca abu-abu. */
+.day-picked.glass-day {
+  --bloom-rim: inset 1px 1px 0 -0.5px #fff, inset -1px -1px 0 -0.5px rgb(255 255 255 / 80%), inset 0 0 7px -2px rgb(255 255 255 / 90%);
+  background: radial-gradient(circle closest-side, #d3dad6 45%, #e0e5e2 80%, #ebefed) border-box;
+}

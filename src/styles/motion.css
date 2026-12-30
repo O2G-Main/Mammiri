@@ -1,0 +1,30 @@
+/* Muncul saat pertama terlihat (lib/reveal). Pakai `backwards`, jadi tidak ada sisa efek setelah selesai. */
+.reveal { opacity: 0; }
+.reveal[data-seen] { opacity: 1; animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--in-delay, 0ms) backwards; }
+.reveal[data-seen] .stagger > * { animation: rise 480ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.reveal[data-seen] .stagger > :nth-child(1) { animation-delay: 120ms; }
+.reveal[data-seen] .stagger > :nth-child(2) { animation-delay: 190ms; }
+.reveal[data-seen] .stagger > :nth-child(3) { animation-delay: 260ms; }
+.reveal[data-seen] .stagger > :nth-child(4) { animation-delay: 330ms; }
+.reveal[data-seen] .pop-in { animation: pop 460ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--in-delay, 0ms) backwards; }
+.reveal[data-seen] .compass-in { animation: compass-in 1100ms cubic-bezier(0.3, 1.3, 0.5, 1) 150ms backwards; transform-origin: 40px 40px; }
+/* Garis graf baru digambar setelah kartunya terlihat. */
+.reveal:not([data-seen]) .reason-path { animation: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes pop { from { opacity: 0; scale: 0.5; } }
+@keyframes compass-in { from { transform: rotate(-140deg); } }
+
+/* Angka yang sedang menghitung ditumpuk di atas teks aslinya (ui/count-up). */
+.count-up { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
+.count-up[data-count] > span { opacity: 0; }
+.count-up[data-count]::after {
+  content: attr(data-count);
+  content: attr(data-count) / "";
+  position: absolute;
+  inset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; }
+  .reveal[data-seen],
+  .reveal[data-seen] :is(.stagger > *, .pop-in, .compass-in) { animation: none; }
+}

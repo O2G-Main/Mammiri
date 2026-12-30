@@ -1,0 +1,30 @@
+/* Kartu "Yang perlu dilakukan": hijaunya tumbuh dari tengah, lalu centangnya tergambar. */
+.todo-check { position: relative; flex: none; width: 20px; height: 20px; color: white; }
+.todo-check input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  appearance: none;
+  border-radius: 50%;
+  cursor: pointer;
+  background: linear-gradient(150deg, #fff, #f4f6f5);
+  box-shadow: inset 0 0 0 1.5px #7d8a82, 0 3px 8px -3px rgb(20 38 28 / 20%);
+}
+.todo-check input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.todo-check :is(span, svg) { pointer-events: none; }
+.todo-check input:checked ~ .reason-fill { opacity: 1; scale: 1; }
+.todo-check svg { position: absolute; inset: 3px; width: 14px; height: 14px; stroke: currentColor; }
+.todo-check path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 160ms ease-in, opacity 160ms; }
+.todo-check input:checked ~ svg path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1) 200ms, opacity 1ms 200ms; }
+.todo-text { transition: color 200ms ease-out; }
+.todo:has(:checked) .todo-text { color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .todo-check :is(.reason-fill, path),
+  .todo-text { transition: none !important; }
+}
+
+.history :is(th, td) { padding: 9px 12px 9px 0; vertical-align: baseline; overflow-wrap: anywhere; }
+.history :is(th, td):last-child { padding-right: 0; width: 100%; }
+.history th { padding-block: 0 6px; font-weight: 500; overflow-wrap: normal; }
+.history td { border-top: 1px solid rgb(0 0 0 / 8%); }
+.history td:nth-child(2) { overflow-wrap: normal; }

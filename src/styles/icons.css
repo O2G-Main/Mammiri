@@ -1,0 +1,71 @@
+/* Morph ikon: garis menebal ke dalam jadi penuh, lalu celah detail terbuka.
+   Saat dilepas urutannya terbalik: celah menutup dulu, isi surut jadi garis. */
+.morph-ink * {
+  stroke: white;
+  stroke-width: 1.5px;
+  transition: stroke-width 500ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.morph-cut * {
+  stroke: black;
+  stroke-width: 0;
+  transition: stroke-width 180ms ease-out;
+}
+:is([aria-current="page"], .icon-filled) .morph-ink * {
+  stroke-width: var(--grow);
+}
+:is([aria-current="page"], .icon-filled) .morph-cut * {
+  stroke-width: var(--cut, 1.5px);
+  transition: stroke-width 260ms cubic-bezier(0.22, 1, 0.36, 1) 300ms;
+}
+
+.morph-seed {
+  transform: scale(0);
+  transform-origin: 12px 13px;
+  transition: transform 500ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+[aria-current="page"] .morph-seed { transform: scale(1); }
+.morph-hide { opacity: 0; transition: opacity 180ms ease-out; }
+:is([aria-current="page"], .icon-filled) .morph-hide { opacity: 1; transition: opacity 200ms ease-out 160ms; }
+
+/* Gerakan khas tiap ikon saat dipilih. Satuan px di sini = unit viewBox 24. */
+[aria-current="page"] :is(.corn-cob, .corn-left, .corn-front) {
+  animation: 800ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+[aria-current="page"] .corn-cob { animation-name: corn-cob; }
+[aria-current="page"] .corn-left { animation-name: corn-left; transform-origin: 4px 20px; }
+[aria-current="page"] .corn-front { animation-name: corn-front; transform-origin: 4px 20px; }
+.link-line { stroke-dasharray: 1; }
+[aria-current="page"] .link-line { animation: link-line 360ms cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+[aria-current="page"] .link-dot { animation: link-dot 460ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+.hand-minute, .hand-hour { transform-origin: 12px 12px; }
+[aria-current="page"] .hand-minute { animation: hand-minute 1100ms cubic-bezier(0.45, 0, 0.15, 1) both; }
+[aria-current="page"] .hand-hour { animation: hand-hour 1100ms cubic-bezier(0.45, 0, 0.15, 1) both; }
+
+@keyframes corn-cob {
+  45% { transform: translate(1.8px, -1.8px); }
+  75% { transform: translate(-0.4px, 0.4px); }
+}
+@keyframes corn-left {
+  45% { transform: rotate(-10deg); }
+  75% { transform: rotate(2deg); }
+}
+@keyframes corn-front {
+  45% { transform: rotate(10deg); }
+  75% { transform: rotate(-2deg); }
+}
+@keyframes link-line { from { stroke-dashoffset: 1; } }
+@keyframes link-dot { from { transform: scale(0); } }
+@keyframes hand-minute {
+  to { transform: rotate(-720deg); }
+}
+@keyframes hand-hour {
+  to { transform: rotate(-360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph-icon *,
+  [aria-current="page"] .morph-icon * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
