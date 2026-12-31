@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
+import { DistanceRulers } from "@/components/distance-rulers";
 import { PlotMark, PlotShapes } from "@/components/plot-shapes";
-import { CountUp } from "@/components/ui/count-up";
-import { center, type Point, type relate, TILE, tileUrl, ZOOM } from "@/lib/geo";
-import { cn } from "@/lib/utils";
+import type { Pair } from "@/lib/fields";
+import { center, type Point, TILE, tileUrl, ZOOM } from "@/lib/geo";
 
 const RATIO = 8 / 5;
 
@@ -10,17 +10,14 @@ const RATIO = 8 / 5;
 const BLEED = 0.75;
 
 /**
- * Citra satelit dengan batas petak sendiri dan kebun tetangga. Wadahnya harus berasio 8:5.
+ * Citra satelit dengan batas petak sendiri dan semua tetangganya. Jarak yang belum memenuhi syarat digambar sebagai penggaris. Wadahnya harus berasio 8:5.
  * Petak selalu muat di dalam wadah, sedangkan citranya menembus ke bawah dan dipotong oleh kartu.
  * Garis petak ada di z-2, jadi overlay di z-1 menggelapkan citra tanpa menutupi petak hay galer.
  */
-export function FieldMap({
-  own,
-  neighbor,
-  gap,
-  meters,
-}: ReturnType<typeof relate>) {
-  const all = [...own, ...neighbor];
+export function FieldMap({ pairs }: { pairs: Pair[] }) {
+  const { own } = pairs[0].place;
+  const neighbors = pairs.map((pair) => pair.place.neighbor);
+  const all = [own, ...neighbors].flat();
   const xs = all.map((p) => p.x);
   const ys = all.map((p) => p.y);
   const [left, right, top, bottom] = [
@@ -48,13 +45,16 @@ export function FieldMap({
     height: `${(1 + BLEED) * 100}%`,
   } as CSSProperties;
 
+  // Tetangga yang jauh memakai citra yang lebih kasar, jadi potongannya tetap sedikit.
+  const level = ZOOM - Math.max(0, Math.ceil(Math.log2(width / 1500)));
+  const tile = TILE * 2 ** (ZOOM - level);
   const tiles = [];
   for (
-    let ty = Math.floor(y0 / TILE);
-    ty * TILE < y0 + height * (1 + BLEED);
+    let ty = Math.floor(y0 / tile);
+    ty * tile < y0 + height * (1 + BLEED);
     ty++
   )
-    for (let tx = Math.floor(x0 / TILE); tx * TILE < x0 + width; tx++)
+    for (let tx = Math.floor(x0 / tile); tx * tile < x0 + width; tx++)
       tiles.push([tx, ty]);
 
   // Koordinat dikurangi x0/y0: angka piksel dunia terlalu besar untuk presisi SVG.
@@ -63,17 +63,6 @@ export function FieldMap({
     left: `${(p.x / width) * 100}%`,
     top: `${(p.y / height) * 100}%`,
   });
-  const [from, to] = [local(gap.from), local(gap.to)];
-
-  // Label jarak berdiri tegak lurus dari garisnya, selalu di sisi atas, supaya titiknya tidak tertutup.
-  let side = {
-    x: (from.y - to.y) / gap.length,
-    y: (to.x - from.x) / gap.length,
-  };
-  if (side.y > 0) side = { x: -side.x, y: -side.y };
-  const shift = (unit: number) =>
-    `calc(-50% + ${unit.toFixed(3)} * (50% + 9px))`;
-
   return (
     <div className="relative aspect-[8/5]" aria-hidden>
       <svg
@@ -84,11 +73,11 @@ export function FieldMap({
           // Lebih 1 piksel supaya sambungan antar potongan citra tidak kelihatan.
           <image
             key={`${tx}/${ty}`}
-            href={tileUrl(ZOOM, tx, ty)}
-            x={tx * TILE - x0}
-            y={ty * TILE - y0}
-            width={TILE + 1}
-            height={TILE + 1}
+            href={tileUrl(level, tx, ty)}
+            x={tx * tile - x0}
+            y={ty * tile - y0}
+            width={tile + 1}
+            height={tile + 1}
             // Tanpa sinyal, tampilkan warna dasar dan batas petak saja, bukan ikon gambar rusak.
             onError={(e) => (e.currentTarget.style.visibility = "hidden")}
           />
@@ -99,33 +88,17 @@ export function FieldMap({
         viewBox={`0 0 ${width} ${height}`}
         className="absolute inset-0 z-2 size-full"
       >
-        <PlotShapes own={own.map(local)} neighbor={neighbor.map(local)} />
-        <path
-          d={`M${from.x} ${from.y}L${to.x} ${to.y}`}
-          fill="none"
-          stroke="rgb(255 255 255 / 75%)"
-          strokeDasharray="2 3"
-          vectorEffect="non-scaling-stroke"
-        />
+        <PlotShapes own={own.map(local)} neighbors={neighbors.map((ring) => ring.map(local))} />
       </svg>
       <PlotMark style={at(local(center(own)))} />
-      <PlotMark neighbor style={at(local(center(neighbor)))} />
-      {/* Titik hijau di petak sendiri, titik putih di kebun tetangga. */}
-      <i className="map-node bg-(--plot-own)" style={at(from)} />
-      <i className="map-node bg-white" style={at(to)} />
-      <span
-        className={cn(
-          "absolute z-2 rounded-[7px] bg-white px-[7px] py-[2px] text-[min(0.6875rem,15px)] leading-snug font-semibold whitespace-nowrap text-(--ink)",
-          // Ekor kecil hanya cocok kalau labelnya tepat di atas garis.
-          side.y < -0.95 && "map-label-tail",
-        )}
-        style={{
-          ...at({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }),
-          transform: `translate(${shift(side.x)}, ${shift(side.y)})`,
-        }}
-      >
-        <CountUp text={`${meters} m`} />
-      </span>
+      {neighbors.map((ring, i) => (
+        <PlotMark key={i} neighbor style={at(local(center(ring)))} />
+      ))}
+      <DistanceRulers
+        places={pairs.map((pair) => pair.place)}
+        at={(p) => at(local(p))}
+        size={(length) => `${(length / width) * 100}%`}
+      />
     </div>
   );
 }

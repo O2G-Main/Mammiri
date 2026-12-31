@@ -2,10 +2,9 @@ import { type CSSProperties, memo, useEffectEvent, useLayoutEffect, useRef } fro
 import { ArrowUpRightIcon } from '@/components/icons/line-icons'
 import { RiskChip } from '@/components/risk-chip'
 import { CountUp } from '@/components/ui/count-up'
-import { compassName } from '@/lib/compass'
 import { shortDate } from '@/lib/dates'
 import { dragScroll } from '@/lib/drag-scroll'
-import { compare } from '@/lib/fields'
+import { compare, neighborSide } from '@/lib/fields'
 import { isCalm, reveal } from '@/lib/reveal'
 import type { Field } from '@/lib/types'
 
@@ -91,11 +90,12 @@ function PlotCard({
   onOpen: (name: string) => void
   onOpenGraph: (name: string) => void
 }) {
-  const { days, meters, bearing } = compare(field)
+  const [{ neighbor, days, meters }] = compare(field)
+  const count = field.neighbors.length
   const facts = [
     ['Berbunga', shortDate(field.flowering)],
     ['Selisih bunga', `${days} hari`],
-    ['Tetangga', `${meters} m`],
+    ['Jarak', `${meters} m`],
   ]
   return (
     <li
@@ -129,7 +129,11 @@ function PlotCard({
           <ArrowUpRightIcon />
         </button>
       </div>
-      <p className="map-text text-white/90">Tetangga di {compassName(bearing)}</p>
+      <p className="map-text text-white/90">
+        {count > 1
+          ? `${count} tetangga, paling rawan di ${neighborSide(neighbor).toLowerCase()}`
+          : `${neighbor.name}, ${neighbor.confirmed ? 'sudah dipastikan' : 'masih perkiraan'}`}
+      </p>
       <dl className="mt-[10px] grid grid-cols-3 items-end gap-x-[10px] border-t border-white/15 pt-[10px]">
         {facts.map(([label, value]) => (
           <div key={label} className="min-w-0">

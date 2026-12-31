@@ -6,7 +6,7 @@
   stroke-dasharray: 1;
   animation: reason-draw 420ms cubic-bezier(0.45, 0, 0.25, 1) both;
 }
-@keyframes reason-draw { from { stroke-dashoffset: var(--dash-from, 1); stroke-opacity: 0; } 15% { stroke-opacity: 1; } }
+@keyframes reason-draw { from { stroke-dashoffset: 1; stroke-opacity: 0; } 15% { stroke-opacity: 1; } }
 .reason-node {
   position: absolute;
   translate: -50% -50%;
@@ -56,45 +56,87 @@
   .reason-fill { transition: none; }
 }
 
-/* Context graph lengkap di halaman Relasi. Titiknya banyak, jadi kacanya tanpa blur supaya ringan. */
-/* Warna padat: garis yang menumpuk tidak jadi lebih gelap. */
-.graph-line { stroke: #d5dad7; stroke-width: 1; }
-.graph-path { stroke-width: 2; }
-.graph-node .reason-disc { width: 38px; height: 38px; }
-.graph-node .reason-disc:not(.glass-bloom) {
-  background: linear-gradient(150deg, #fff, #f7f9f8);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+/* Alur dampak di halaman Relasi: riak dari petak ke tanam, berbunga, lalu panen. */
+.impact { position: relative; height: clamp(440px, 27.5rem, 600px); margin-inline: auto; max-width: 440px; }
+/* Sampai ke tepi kartu, jadi riaknya terpotong di tepi kartu, bukan di tengah. */
+.impact-scroll { margin: 8px -16px 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.impact-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; }
+.impact-lines > *, .impact-line { vector-effect: non-scaling-stroke; }
+.impact-band { stroke: #eff5ec; stroke-width: 58px; }
+.impact-time {
+  position: absolute;
+  left: 12px;
+  margin-top: -20px;
+  font-size: min(0.6875rem, 13px, 3.4cqi);
+  line-height: 1.2;
+  color: var(--ink-soft);
 }
-.graph-node svg { width: 19px; height: 19px; }
-/* Area sentuh 44px. */
-.graph-node::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; }
-.graph-warning .reason-disc:not(.glass-bloom) {
-  width: 52px;
-  height: 52px;
-  color: white;
+.impact-line { stroke: #8fa597; stroke-width: 2px; transition: stroke 300ms ease-out, stroke-width 300ms ease-out; }
+.impact-line[data-unmet] { stroke-dasharray: 1 6; }
+.impact-line[data-risk="tinggi"] { stroke: color-mix(in oklab, var(--risk-high) 72%, white); stroke-width: 8px; }
+.impact-line[data-risk="sedang"] { stroke: color-mix(in oklab, var(--risk-medium) 66%, white); stroke-width: 5px; }
+.impact-line[data-risk="rendah"] { stroke: color-mix(in oklab, var(--risk-low) 66%, white); stroke-width: 2.5px; }
+/* Garisnya mengalir dari petak ke panen, sekali tiap pilihan berganti. */
+.impact-flow { animation: impact-flow 900ms cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+@keyframes impact-flow { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -2% 0); } }
+.reveal:not([data-seen]) .impact-flow { animation: none; }
+
+.impact-node .reason-disc { width: 44px; height: 44px; }
+.impact-node:is(.risk-node, .icon-filled) .reason-disc { width: 50px; height: 50px; color: white; }
+.risk-node svg { width: 25px; height: 25px; }
+.impact-node[aria-pressed="true"]:is(.risk-node, .icon-filled) .reason-disc { outline: 2px solid var(--ink); outline-offset: 3px; }
+.risk-node .reason-disc:not(.glass-bloom) {
   background: radial-gradient(circle closest-side, var(--risk) 45%, color-mix(in oklab, var(--risk) 82%, white)) border-box;
   box-shadow: inset 1px 1px 0 -0.5px rgb(255 255 255 / 70%), inset -1px -1px 0 -0.5px rgb(255 255 255 / 35%), inset 0 0 7px -2px rgb(255 255 255 / 60%), 0 6px 14px -3px color-mix(in srgb, var(--risk) 45%, transparent);
 }
-.graph-warning svg { width: 25px; height: 25px; }
-.graph-label {
+.impact-label {
   position: absolute;
   top: 100%;
   left: 50%;
   translate: -50% 0;
-  margin-top: 4px;
-  font-size: min(0.625rem, 13px, 3.2cqi);
+  margin-top: 5px;
+  font-size: min(0.6875rem, 14px, 3.6cqi);
   line-height: 1.25;
-  font-weight: 500;
   white-space: nowrap;
-  /* Garis yang lewat di belakang tulisan memudar. */
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
+  text-align: center;
+  color: var(--ink-soft);
 }
-.graph-label b { display: block; font-weight: 700; }
-/* Penjelasan menempel di atas bottom bar, jadi selalu terlihat saat titik dipencet. */
-.graph-layout { display: grid; gap: 12px; }
-.graph-detail { position: sticky; bottom: var(--nav-space); z-index: 6; min-height: 7.25rem; }
+:is(.risk-node, .icon-filled) > .impact-label { margin-top: 8px; }
+.impact-label b { display: block; font-size: 1.12em; font-weight: 600; color: var(--ink); }
+.impact-changed {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 13px;
+  height: 13px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #43932c;
+  animation: pop 460ms cubic-bezier(0.34, 1.4, 0.64, 1) 700ms backwards;
+}
+/* Tiga baris disisakan supaya kartunya tidak naik turun saat titik lain dipencet. */
+.node-detail { min-height: 8.75rem; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(0 0 0 / 8%); }
+.relasi-layout { display: grid; gap: 16px; }
 @media (min-width: 700px) {
-  .graph-layout { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; }
-  .graph-detail { top: calc(env(safe-area-inset-top) + 16px); bottom: auto; }
+  .relasi-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: start; }
+}
+
+/* Keputusan lalu hasil panennya. Garisnya putus-putus selama masih dugaan. */
+.trail { display: grid; gap: 16px; margin: 8px 0 14px; font-size: 0.8125rem; line-height: 1.375; outline: none; }
+.trail > li { position: relative; display: flex; gap: 12px; }
+.trail > li:first-child::before {
+  content: "";
+  position: absolute;
+  top: 42px;
+  bottom: -12px;
+  left: 18px;
+  border-left: 2px dotted #8fa597;
+}
+.trail[data-proven] > li:first-child::before { border-left-style: solid; }
+.trail-disc { display: grid; flex: none; width: 38px; height: 38px; place-items: center; border-radius: 50%; }
+.trail-disc.glass-bloom { color: white; }
+.trail-disc:not(.glass-bloom) { background: linear-gradient(150deg, #fff, #f4f6f5); box-shadow: inset 0 0 0 1px rgb(20 38 28 / 14%); }
+@media (prefers-reduced-motion: reduce) {
+  .impact-flow, .impact-changed { animation: none; }
+  .impact-line { transition: none; }
 }

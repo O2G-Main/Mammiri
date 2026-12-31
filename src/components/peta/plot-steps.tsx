@@ -1,52 +1,94 @@
 import type { ComponentType } from 'react'
-import { ChatIcon, EyeIcon, PackageIcon, PlantIcon, RulerIcon, ScissorsIcon } from '@/components/icons/line-icons'
-import { ISOLATION, problemOf, type Step, stepsFor } from '@/lib/advice'
-import { compare } from '@/lib/fields'
+import { ChatIcon, CheckIcon, EyeIcon, PackageIcon, PlantIcon, RulerIcon, ScissorsIcon } from '@/components/icons/line-icons'
+import { DateField } from '@/components/ui/date-field'
+import { problemOf, type Step, stepsFor } from '@/lib/advice'
+import { addDays, shortDate } from '@/lib/dates'
+import { neighborSide } from '@/lib/fields'
 import type { Temps } from '@/lib/simulate'
-import type { Field } from '@/lib/types'
+import type { Field, Neighbor } from '@/lib/types'
 
 const icons: Record<Step['kind'], ComponentType> = {
   ask: ChatIcon,
   shift: PlantIcon,
+  supervisor: RulerIcon,
   watch: EyeIcon,
   detassel: ScissorsIcon,
   harvest: PackageIcon,
 }
 
-/** Masalahnya dalam satu kalimat, lalu langkahnya menurut waktu. Langkah terdekat menyala hijau. */
-export function PlotSteps({ field, temps }: { field: Field; temps: Temps }) {
-  const { meters } = compare(field)
+/** Masalahnya dalam satu kalimat, lalu langkahnya menurut waktu. Langkah terdekat yang belum selesai menyala hijau. */
+export function PlotSteps({
+  field,
+  temps,
+  onConfirm,
+}: {
+  field: Field
+  temps: Temps
+  onConfirm: (neighbor: string, planting: Date) => void
+}) {
+  const today = new Date()
+  const steps = stepsFor(field, temps, today)
+  const next = steps.find((s) => !s.done)
   return (
     <>
-      <p className="map-value text-pretty text-white/90">{problemOf[field.risk]}</p>
+      <p className="map-value text-pretty text-white/90">{problemOf(field)}</p>
       <ol className="plot-steps">
-        {stepsFor(field, temps, new Date()).map(({ kind, when, title, detail }) => {
-          const Icon = icons[kind]
+        {steps.map((step) => {
+          const { kind, when, title, detail, done } = step
+          const Icon = done ? CheckIcon : icons[kind]
           return (
-            <li key={kind}>
+            <li key={kind} data-next={step === next || undefined}>
               <span className="plot-step-icon">
                 <Icon />
               </span>
-              <div className="min-w-0 flex-1 text-pretty">
+              <div aria-live="polite" className="min-w-0 flex-1 text-pretty">
                 <p className="plot-step-when map-text font-semibold">{when}</p>
                 <p className="map-title font-semibold tracking-[-0.015em]">{title}</p>
                 <p className="map-text mt-[1px] text-white/80">{detail}</p>
+                {kind === 'ask' && (
+                  <ul className="mt-[4px] divide-y divide-white/12">
+                    {field.neighbors.map((neighbor) => (
+                      <PlantingRow key={neighbor.name} neighbor={neighbor} today={today} onConfirm={onConfirm} />
+                    ))}
+                  </ul>
+                )}
               </div>
             </li>
           )
         })}
       </ol>
-      {meters < ISOLATION && (
-        <div className="mt-[16px] flex gap-[10px] rounded-[16px] bg-white/8 p-[12px] text-pretty">
-          <span className="shrink-0 text-(--risk-medium-light)">
-            <RulerIcon />
-          </span>
-          <p className="map-text text-white/80">
-            <strong className="block font-semibold text-white">Jagungnya untuk benih?</strong>
-            Tanya pengawas benih dulu. Jarak ke tetangga {meters} m, aturannya minimal {ISOLATION} m.
-          </p>
-        </div>
-      )}
     </>
+  )
+}
+
+/** Tanggal tanam satu tetangga, dengan tombol untuk mengisinya. */
+function PlantingRow({
+  neighbor,
+  today,
+  onConfirm,
+}: {
+  neighbor: Neighbor
+  today: Date
+  onConfirm: (neighbor: string, planting: Date) => void
+}) {
+  const { name, planting, confirmed } = neighbor
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-x-[10px] py-[4px]">
+      <p className="map-text min-w-0">
+        <span className="block font-medium">{neighborSide(neighbor)}</span>
+        <span className="block text-white/80">
+          {shortDate(planting)}, {confirmed ? 'dipastikan' : 'perkiraan'}
+        </span>
+      </p>
+      <DateField
+        label={`Tanam ${name.toLowerCase()}`}
+        text={confirmed ? 'Ganti' : 'Isi tanggal'}
+        value={planting}
+        min={addDays(today, -120)}
+        max={addDays(today, 60)}
+        legend={`Pencet tanggal tanam yang disebut tetangga. ${confirmed ? 'Yang tercatat' : 'Perkiraan'} sekarang ${shortDate(planting)}.`}
+        onChange={(date) => onConfirm(name, date)}
+      />
+    </li>
   )
 }

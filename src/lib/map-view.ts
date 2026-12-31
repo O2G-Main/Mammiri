@@ -59,6 +59,13 @@ function fit(points: Point[], screen: DOMRect, box: DOMRect, minZoom: number): M
   return pan({ x: (left + right) / 2, y: (top + low) / 2, zoom }, middle.x, middle.y)
 }
 
+/** Satu jari yang sedang menggambar. `moved` = sudah bergeser dari tempat awalnya. */
+export type Hold = {
+  move: (to: Point, moved: boolean) => void
+  end: (to: Point, moved: boolean) => void
+  cancel: () => void
+}
+
 /** Peta yang bisa digeser dan dizoom di elemen `ref`, awalnya memuat semua `points`. */
 export function useMapView({
   ref,
@@ -67,6 +74,7 @@ export function useMapView({
   points,
   target,
   onTap,
+  onHold,
 }: {
   ref: RefObject<HTMLElement | null>
   /** Bagian layar yang tidak tertutup bar dan kartu. */
@@ -77,12 +85,15 @@ export function useMapView({
   target: { points: Point[] }
   /** Ketukan di titik dunia ini. `scale` = piksel layar per piksel dunia. */
   onTap: (at: Point, scale: number) => void
+  /** Jari pertama menyentuh titik dunia ini. Kalau ada hasilnya, jari itu menggambar dan petanya diam. */
+  onHold: (at: Point, scale: number) => Hold | undefined
 }) {
   const [size, setSize] = useState<Size>()
   const [view, setView] = useState<MapView>()
   const show = useRef<(points: Point[]) => void>(undefined)
   const outside = useRef<() => boolean>(undefined)
   const tap = useEffectEvent(onTap)
+  const touch = useEffectEvent(onHold)
   const allowed = useEffectEvent(() => area)
 
   useLayoutEffect(() => {
@@ -123,6 +134,14 @@ export function useMapView({
         put(within(next))
       },
       tap: (at) => tap(pan(live, -at.x, -at.y), scaleOf(live)),
+      hold: (at) => {
+        const world = (p: Point) => pan(live, -p.x, -p.y)
+        const held = touch(world(at), scaleOf(live))
+        if (!held) return
+        // Selama menggambar petanya tidak meluncur sendiri.
+        framed = undefined
+        return { ...held, move: (to, moved) => held.move(world(to), moved), end: (to, moved) => held.end(world(to), moved) }
+      },
     })
     outside.current = () => {
       const held = within(live)
@@ -184,12 +203,14 @@ function listen(
     minZoom,
     write,
     tap: onTap,
+    hold: onHold,
   }: {
     read: () => MapView
     minZoom: () => number
     write: (view: MapView) => void
     /** Dihitung dari tengah layar. */
     tap: (at: Point) => void
+    hold: (at: Point) => Hold | undefined
   },
 ) {
   const listeners = new AbortController()
@@ -201,6 +222,7 @@ function listen(
   let movedAt = 0
   let lastTap = { x: 0, y: 0, time: -Infinity }
   let frame = 0
+  let held: Hold | undefined
 
   const fromMiddle = (p: Point): Point => {
     const box = element.getBoundingClientRect()
@@ -236,7 +258,13 @@ function listen(
     if (e.button !== 0) return
     cancelAnimationFrame(frame)
     element.setPointerCapture(e.pointerId)
-    if (!fingers.size) moved = 0
+    // Jari kedua datang: batal menggambar, petanya digeser atau dicubit.
+    held?.cancel()
+    held = undefined
+    if (!fingers.size) {
+      moved = 0
+      held = onHold(fromMiddle({ x: e.clientX, y: e.clientY }))
+    }
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     speed = { x: 0, y: 0 }
     movedAt = e.timeStamp
@@ -248,6 +276,11 @@ function listen(
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     const next = grip()
     const [dx, dy] = [next.x - grab.x, next.y - grab.y]
+    if (held) {
+      moved += Math.hypot(dx, dy)
+      grab = next
+      return held.move(fromMiddle(next), moved >= 8)
+    }
     let view = pan(read(), dx, dy)
     if (next.spread && grab.spread)
       view = zoomAt(view, fromMiddle(next), view.zoom + Math.log2(next.spread / grab.spread), minZoom())
@@ -262,6 +295,12 @@ function listen(
 
   const up = (e: PointerEvent) => {
     if (!fingers.delete(e.pointerId)) return
+    if (held) {
+      if (e.type === 'pointercancel') held.cancel()
+      else held.end(fromMiddle({ x: e.clientX, y: e.clientY }), moved >= 8)
+      held = undefined
+      return
+    }
     if (fingers.size) {
       // Satu jari diangkat setelah mencubit: lanjut menggeser dengan jari yang tersisa, tanpa meloncat.
       grab = grip()
@@ -303,6 +342,8 @@ function listen(
     if (step) write(pan(read(), step[0], step[1]))
     else if (e.key === '+' || e.key === '=') glideZoom({ x: 0, y: 0 }, 1)
     else if (e.key === '-') glideZoom({ x: 0, y: 0 }, -1)
+    // Tanpa jari: menaruh titik di tengah layar.
+    else if (e.key === 'Enter') onHold({ x: 0, y: 0 })?.end({ x: 0, y: 0 }, false)
     else return
     e.preventDefault()
   }

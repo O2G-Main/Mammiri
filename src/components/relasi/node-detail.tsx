@@ -1,23 +1,31 @@
-import type { NodeView } from '@/components/relasi/describe-node'
-import { Card } from '@/components/ui/card'
-import type { Trace } from '@/lib/context-graph'
+import type { ReactNode, Ref } from 'react'
+import type { GraphNode } from '@/lib/context-graph'
 
-/** Penjelasan titik yang dipencet, dan berapa titik lain yang terhubung dengannya. */
-export function NodeDetail({ view, trace: { toSources, steps } }: { view: NodeView; trace: Trace }) {
-  // Yang pertama selalu titik yang dipencet sendiri.
-  const others = [...steps.keys()].slice(1)
-  const count = (kind: string) => others.filter((id) => id.startsWith(`${kind}:`)).length
-  const uses = [
-    [count('ramalan'), 'ramalan bunga'],
-    [count('peringatan'), 'peringatan'],
-  ].flatMap(([n, name]) => (n ? `${n} ${name}` : []))
-
+/** Penjelasan titik yang dipencet dan asal datanya. */
+export function NodeDetail({
+  ref,
+  node: { title, text, sources },
+  children,
+}: {
+  ref: Ref<HTMLDivElement>
+  node: GraphNode
+  children?: ReactNode
+}) {
   return (
-    <Card title={view.title} aria-live="polite" className="graph-detail p-[16px]">
-      <p className="mt-[4px] text-[0.8125rem] leading-snug text-pretty">{view.text}</p>
-      <p className="mt-[8px] text-xs leading-snug text-(--ink-soft)">
-        {toSources ? `Ditelusuri ke ${others.length} sumber.` : `Dipakai di ${uses.join(' dan ')}.`}
-      </p>
-    </Card>
+    <div ref={ref} className="node-detail">
+      <div aria-live="polite">
+        <h2 className="text-[0.9375rem] font-semibold tracking-[-0.01em]">{title}</h2>
+        <p className="mt-[2px] text-[0.8125rem] leading-snug text-pretty">{text}</p>
+      </div>
+      <h3 className="mt-[10px] text-xs font-medium">Asal data</h3>
+      <ul className="mt-[4px] flex flex-wrap gap-[6px] text-xs text-(--ink-soft)">
+        {sources.map((source) => (
+          <li key={source} className="rounded-[8px] bg-black/4 px-[8px] py-[4px] leading-snug">
+            {source}
+          </li>
+        ))}
+      </ul>
+      {children}
+    </div>
   )
 }

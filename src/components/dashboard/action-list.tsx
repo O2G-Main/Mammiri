@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { Card } from '@/components/ui/card'
 import { RoundCheckbox } from '@/components/ui/round-checkbox'
-import { actionFor, byUrgency, riskColor } from '@/lib/fields'
+import { actionFor, riskColor, sortByUrgency } from '@/lib/fields'
 import type { Done, Field } from '@/lib/types'
 
 /** Tindakan tiap petak, yang paling mendesak di atas. */
@@ -18,7 +18,7 @@ export function ActionList({ fields, done, onToggle }: { fields: Field[]; done: 
       }
     >
       <ul className="stagger mt-[2px] divide-y divide-black/8">
-        {[...fields].sort(byUrgency).map((field) => (
+        {sortByUrgency(fields).map((field) => (
           <ActionItem key={field.name} field={field} checked={field.name in done} onToggle={onToggle} />
         ))}
       </ul>

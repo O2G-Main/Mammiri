@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { PlotDetail } from '@/components/peta/plot-detail'
 import { PlotSimulation } from '@/components/peta/plot-simulation'
+import { PlotSummary } from '@/components/peta/plot-summary'
 import { RiskChip } from '@/components/risk-chip'
 import { BottomSheet } from '@/components/ui/bottom-sheet'
 import { CountUp } from '@/components/ui/count-up'
 import { Segmented } from '@/components/ui/segmented'
 import { daysBetween, shortDate } from '@/lib/dates'
 import { compare } from '@/lib/fields'
-import { asRecorded, type Scenario, simulate, type Temps } from '@/lib/simulate'
+import { asRecorded, simulate, type Temps } from '@/lib/simulate'
 import type { Field } from '@/lib/types'
 
 const tabs = ['Detail', 'Simulasi'] as const
@@ -19,6 +20,7 @@ export function PlotPanel({
   from,
   onClose,
   onClosed,
+  onConfirm,
   onOpenGraph,
 }: {
   field: Field
@@ -26,16 +28,22 @@ export function PlotPanel({
   from: () => Element | null
   onClose: () => void
   onClosed: () => void
+  /** Tanggal tanam satu tetangga petak ini sudah dipastikan. */
+  onConfirm: (name: string, neighbor: string, planting: Date) => void
   onOpenGraph: (name: string) => void
 }) {
   const [tab, setTab] = useState<(typeof tabs)[number]>('Detail')
-  const { meters, days } = compare(field)
+  const [{ neighbor }] = compare(field)
   const [recorded] = useState(() => asRecorded(field, temps))
   const [scenario, setScenario] = useState(recorded)
   const simulating = tab === 'Simulasi'
+  // Nomor tetangga yang sedang diandaikan. Di tab Detail selalu tetangga yang menentukan risikonya.
+  const [chosen, setChosen] = useState(() => field.neighbors.indexOf(neighbor))
+  const focus = simulating ? chosen : field.neighbors.indexOf(neighbor)
   // Di tab Detail selalu ramalan yang sebenarnya.
-  const shown = simulating ? simulate(field, scenario, recorded) : { ...field, days, meters }
-  const changed = simulating && (Object.keys(recorded) as (keyof Scenario)[]).some((key) => scenario[key] !== recorded[key])
+  const shown = simulate(field, simulating ? scenario : recorded, recorded)
+  const pair = shown.pairs[focus]
+  const changed = simulating && JSON.stringify(scenario) !== JSON.stringify(recorded)
 
   return (
     <BottomSheet
@@ -45,51 +53,52 @@ export function PlotPanel({
       onClose={onClose}
       onClosed={onClosed}
       summary={
-        <div className="px-(--sheet-pad) pb-[4px]">
-          <div className="text-center">
-            <p className="map-text text-white/85">{changed ? 'Andai begitu, berbunga' : 'Perkiraan berbunga'}</p>
-            <p className="plot-date">
-              {/* Di simulasi angkanya mengikuti jari, jadi tidak dihitung naik. */}
-              {simulating ? shortDate(shown.flowering) : <CountUp text={shortDate(shown.flowering)} />}
-            </p>
-            <p className="map-text text-white/85 tabular-nums">
-              {changed
-                ? `Ramalan sekarang ${shortDate(field.flowering)}, risiko ${field.risk}`
-                : simulating
-                  ? 'Sama dengan ramalan sekarang'
-                  : countdown(daysBetween(new Date(), field.flowering))}
-            </p>
-          </div>
-          <dl className="mt-[10px] grid grid-cols-3 gap-x-[8px] text-center">
-            {[
-              ['Bunga tetangga', shortDate(shown.neighborFlowering)],
-              ['Selisih bunga', `${shown.days} hari`],
-              ['Jarak', `${shown.meters} m`],
-            ].map(([label, value]) => (
-              <div key={label} className="flex min-w-0 flex-col-reverse justify-end">
-                <dt className="map-label text-white/80">{label}</dt>
-                <dd className="map-value font-medium tabular-nums">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <PlotSummary
+          caption={changed ? 'Andai begitu, berbunga' : 'Perkiraan berbunga'}
+          // Di simulasi angkanya mengikuti jari, jadi tidak dihitung naik.
+          date={simulating ? shortDate(shown.flowering) : <CountUp text={shortDate(shown.flowering)} />}
+          detail={
+            changed
+              ? `Ramalan sekarang ${shortDate(field.flowering)}, risiko ${field.risk}`
+              : simulating
+                ? 'Sama dengan ramalan sekarang'
+                : countdown(daysBetween(new Date(), field.flowering))
+          }
+          pair={pair}
+          named={field.neighbors.length > 1}
+        />
       }
     >
-      <Segmented label="Isi panel" options={tabs} value={tab} onChange={setTab} />
-      <div key={tab} className="tab-in pt-[14px]">
-        {simulating ? (
-          <PlotSimulation
-            field={field}
-            recorded={recorded}
-            scenario={scenario}
-            changed={changed}
-            onChange={(change) => setScenario((s) => ({ ...s, ...change }))}
-            onReset={() => setScenario(recorded)}
-          />
-        ) : (
-          <PlotDetail field={field} temps={temps} onOpenGraph={onOpenGraph} />
-        )}
-      </div>
+      {() => (
+        <>
+          <Segmented label="Isi panel" options={tabs} value={tab} onChange={setTab} />
+          <div key={tab} className="tab-in pt-[14px]">
+            {simulating ? (
+              <PlotSimulation
+                field={field}
+                recorded={recorded}
+                scenario={scenario}
+                chosen={chosen}
+                onChoose={setChosen}
+                changed={changed}
+                onChange={(change) => setScenario((s) => ({ ...s, ...change }))}
+                onReset={() => setScenario(recorded)}
+              />
+            ) : (
+              <PlotDetail
+                field={field}
+                temps={temps}
+                onConfirm={(neighbor, planting) => {
+                  onConfirm(field.name, neighbor, planting)
+                  // Geserannya dihitung dari tanggal yang lama.
+                  setScenario(recorded)
+                }}
+                onOpenGraph={onOpenGraph}
+              />
+            )}
+          </div>
+        </>
+      )}
     </BottomSheet>
   )
 }

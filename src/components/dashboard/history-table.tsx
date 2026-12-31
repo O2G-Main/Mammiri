@@ -27,7 +27,7 @@ export function HistoryTable({ entries, onSeeAll }: { entries: HistoryEntry[]; o
         </thead>
         <tbody className="stagger">
           {newest.map(({ date, plot, event, risk }) => (
-            <tr key={plot + event}>
+            <tr key={plot + event + +date}>
               <td className="whitespace-nowrap text-(--ink-soft) tabular-nums">{shortDate(date)}</td>
               <td className="font-medium">{shortName(plot)}</td>
               <td style={risk && { color: riskColor[risk], fontWeight: 600 }}>{event}</td>

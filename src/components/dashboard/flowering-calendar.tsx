@@ -13,7 +13,7 @@ const firstFlowering = (fields: Field[]) => new Date(Math.min(...fields.map((f) 
 const floweringOn = (fields: Field[], date: Date) =>
   fields.flatMap((f) => [
     ...(sameDay(f.flowering, date) ? [f.name] : []),
-    ...(sameDay(f.neighborFlowering, date) ? [neighborName(f)] : []),
+    ...f.neighbors.filter((n) => sameDay(n.flowering, date)).map((n) => neighborName(f, n)),
   ])
 
 /**
@@ -71,7 +71,7 @@ const CalendarDay = memo(function CalendarDay({
   onSelect: (date: Date) => void
 }) {
   const own = fields.some((f) => sameDay(f.flowering, date))
-  const neighbor = fields.some((f) => sameDay(f.neighborFlowering, date))
+  const neighbor = fields.some((f) => f.neighbors.some((n) => sameDay(n.flowering, date)))
   const mark = own || neighbor
   const day = date.getDate()
   return (

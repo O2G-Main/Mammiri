@@ -27,6 +27,9 @@ export const unproject = ({ x, y }: Point): Polygon[number] => [
   (x / WORLD) * 360 - 180,
 ]
 
+/** Meter per piksel dunia di sekitar titik itu. */
+export const metersPerPixel = (at: Point) => (40075016.686 * Math.cos((unproject(at)[0] * Math.PI) / 180)) / WORLD
+
 export const center = (points: Point[]): Point => ({
   x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
   y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
@@ -47,7 +50,7 @@ const nearestOnEdge = (p: Point, a: Point, b: Point): Point => {
   return { x: a.x + t * dx, y: a.y + t * dy }
 }
 
-/** Jarak tepi ke tepi dan arah dari petak sendiri ke petak tetangga. Petaknya tidak boleh tumpang tindih. */
+/** Jarak tepi ke tepi antara petak sendiri dan petak tetangga. Petaknya tidak boleh tumpang tindih. */
 export function relate(own: Polygon, neighbor: Polygon) {
   const a = own.map(project)
   const b = neighbor.map(project)
@@ -63,13 +66,10 @@ export function relate(own: Polygon, neighbor: Polygon) {
   scan(a, b, false)
   scan(b, a, true)
 
-  const metersPerPixel = (40075016.686 * Math.cos((own[0][0] * Math.PI) / 180)) / WORLD
-  const [from, to] = [center(a), center(b)]
   return {
     own: a,
     neighbor: b,
     gap,
-    meters: Math.round(gap.length * metersPerPixel),
-    bearing: ((Math.atan2(to.x - from.x, from.y - to.y) * 180) / Math.PI + 360) % 360,
+    meters: Math.round(gap.length * metersPerPixel(a[0])),
   }
 }

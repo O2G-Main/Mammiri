@@ -23,6 +23,7 @@ export function BottomSheet({
   title,
   aside,
   summary,
+  footer,
   onClose,
   onClosed,
   children,
@@ -34,9 +35,11 @@ export function BottomSheet({
   aside: ReactNode
   /** Tetap terlihat selama isinya digulir. */
   summary: ReactNode
+  /** Menempel di dasar panel. Seperti isinya, `close` menutup panel. */
+  footer?: (close: () => void) => ReactNode
   onClose: () => void
   onClosed: () => void
-  children: ReactNode
+  children: (close: () => void) => ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
@@ -109,7 +112,8 @@ export function BottomSheet({
           </header>
           {summary}
         </div>
-        <div className="bottom-sheet-scroll">{children}</div>
+        <div className="bottom-sheet-scroll">{children(close)}</div>
+        {footer && <div className="bottom-sheet-footer">{footer(close)}</div>}
       </div>
     </dialog>
   )

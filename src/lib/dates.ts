@@ -16,6 +16,14 @@ export const monthName = formatter({ month: 'long' })
 /** 13.00 */
 export const clock = formatter({ hour: '2-digit', minute: '2-digit' })
 
+/** 8-15 Des, atau 28 Des - 3 Jan kalau berganti bulan. */
+export const dateRange = (from: Date, to: Date) =>
+  sameDay(from, to)
+    ? shortDate(from)
+    : from.getMonth() === to.getMonth()
+      ? `${from.getDate()}-${shortDate(to)}`
+      : `${shortDate(from)} - ${shortDate(to)}`
+
 export const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
 
 /** Tanggal 1, `step` bulan dari `date`. */

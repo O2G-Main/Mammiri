@@ -1,31 +1,39 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { CalendarIcon } from '@/components/icons/line-icons'
 import { MonthGrid } from '@/components/ui/month-grid'
 import { MorphDialog } from '@/components/ui/morph-dialog'
 import { fullDate, sameDay, shortDate, startOfMonth } from '@/lib/dates'
+import { cn } from '@/lib/utils'
 
-/** Tanggal di atas kaca gelap. Saat dipencet, tombolnya berubah bentuk jadi kalender. */
+/** Tanggal di atas kaca gelap, atau di kartu putih dengan `light`. Saat dipencet, tombolnya berubah bentuk jadi kalender. */
 export function DateField({
   label,
   value,
+  text = shortDate(value),
   min,
   max,
   legend,
   mark,
+  light = false,
   onChange,
 }: {
   label: string
   value: Date
+  /** Tulisan di tombolnya. */
+  text?: string
   min: Date
   max: Date
-  /** Arti titik di bawah tiap tanggal. */
+  /** Petunjuk di bawah kalender, misalnya arti titiknya. */
   legend: string
   /** Warna dan arti titik untuk satu tanggal. */
-  mark: (date: Date) => { color: string; text: string }
+  mark?: (date: Date) => { color: string; text: string }
+  light?: boolean
   onChange: (date: Date) => void
 }) {
   // Tombol yang dipencet, selama kalendernya terbuka.
   const [button, setButton] = useState<HTMLElement | null>(null)
+  // Baru dikabarkan setelah kalendernya tertutup, karena isian ini bisa ikut hilang begitu tanggalnya berganti.
+  const picked = useRef<Date>(null)
   const [month, setMonth] = useState(value)
 
   return (
@@ -33,25 +41,29 @@ export function DateField({
       <button
         type="button"
         aria-haspopup="dialog"
-        aria-label={`${label} ${fullDate(value)}, ganti tanggal`}
+        aria-label={`${text}, ${label.toLowerCase()} ${fullDate(value)}`}
         onClick={(e) => {
           setMonth(startOfMonth(value))
           setButton(e.currentTarget.firstElementChild as HTMLElement)
         }}
-        className="sheet-field"
+        className={cn('sheet-field', light && 'sheet-field-light')}
       >
         <span>
           <CalendarIcon />
-          {shortDate(value)}
+          {text}
         </span>
       </button>
       {button && (
-        <MorphDialog night from={button} title={label} icon={<CalendarIcon />} onClose={() => setButton(null)}>
+        <MorphDialog night={!light} from={button} title={label} icon={<CalendarIcon />} onClose={() => {
+            setButton(null)
+            if (picked.current) onChange(picked.current)
+            picked.current = null
+          }}>
           {(close) => (
             <>
               <MonthGrid month={month} onMonth={setMonth}>
                 {(date) => {
-                  const { color, text } = mark(date)
+                  const dot = mark?.(date)
                   const selected = sameDay(date, value)
                   return (
                     <button
@@ -60,15 +72,15 @@ export function DateField({
                       ref={(day) => void (selected && day?.setAttribute('autofocus', ''))}
                       disabled={date < min || date > max}
                       aria-pressed={selected}
-                      aria-label={`${fullDate(date)}, ${text}`}
+                      aria-label={dot ? `${fullDate(date)}, ${dot.text}` : fullDate(date)}
                       onClick={() => {
-                        onChange(date)
+                        picked.current = date
                         close()
                       }}
                       className="date-day"
                     >
                       <span>{date.getDate()}</span>
-                      <i style={{ background: color }} />
+                      {dot && <i style={{ background: dot.color }} />}
                     </button>
                   )
                 }}

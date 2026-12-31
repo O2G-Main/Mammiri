@@ -16,7 +16,7 @@
 .farm-map:active { cursor: grabbing; }
 .farm-map:focus-visible { outline: 3px solid white; outline-offset: -3px; }
 .farm-map > * { pointer-events: none; }
-.farm-map .map-mark { top: 0; left: 0; }
+.farm-map .map-mark, .farm-map .ruler { top: 0; left: 0; }
 /* Petak yang dipilih: garis menyala hijau dan penandanya membesar dengan cincin putus-putus. */
 .farm-map .map-mark::after {
   content: "";
@@ -32,6 +32,25 @@
 .farm-map .map-mark svg { transition: scale 320ms cubic-bezier(0.34, 1.4, 0.64, 1); }
 .farm-map .map-mark[data-active] svg { scale: 1.2; }
 .farm-map .map-mark[data-active]::after { opacity: 1; scale: 1; }
+/* Status tanggal tanam tetangga, di pojok kanan atas penandanya. */
+.map-mark-badge {
+  position: absolute;
+  z-index: 1;
+  top: -6px;
+  right: -7px;
+  display: grid;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+  border-radius: 50%;
+  color: #0b1c13;
+  background: white;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  font: 700 10px/1 var(--font-sans, inherit);
+}
+.map-mark-badge[data-confirmed] { background: var(--plot-own); animation: badge-in 420ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+.farm-map .map-mark .map-mark-badge svg { width: 10px; height: 10px; scale: 1; stroke-width: 3; }
+@keyframes badge-in { from { scale: 0.2; } }
 .farm-map .plot-line { transition: stroke 260ms, fill 260ms, stroke-width 260ms; }
 .farm-map .plot-glow { animation: plot-glow 420ms ease-out; }
 @keyframes plot-glow { from { opacity: 0; } }
@@ -101,6 +120,73 @@
 .plot-card > * { opacity: 0.72; transition: opacity 260ms ease-out; }
 .plot-card[data-active] > * { opacity: 1; }
 
+/* Menggambar petak: petunjuk di bawah layar menggantikan kartu petak dan bottom bar. */
+.map-overlay[data-drawing]:not([data-reading]) { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.draw-dock { position: relative; width: min(100vw - 32px, 28rem); margin-inline: auto; }
+/* Melayang di pojok kanan atas kartunya, jadi petanya tidak bergeser saat alatnya muncul. */
+.draw-tools {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 18px;
+  pointer-events: auto;
+  transform-origin: 100% 100%;
+  animation: draw-tools 380ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+@keyframes draw-tools { from { opacity: 0; scale: 0.6; translate: 0 16px; } }
+.draw-tools > .segmented { background: none; }
+.draw-tools > .segmented > button { display: grid; min-width: 44px; place-items: center; }
+.draw-bar {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 24px;
+  pointer-events: auto;
+  animation: draw-bar 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes draw-bar { from { opacity: 0; translate: 0 24px; } }
+/* Selama menggambar selalu setinggi tiga baris, jadi petanya tidak bergeser saat petunjuknya berganti. */
+.draw-hint { display: grid; flex: 1 1 10em; min-width: 0; align-items: center; color: rgb(255 255 255 / 88%); }
+.draw-tools + .draw-bar .draw-hint { min-height: 4.05em; }
+.draw-hint[data-problem] { color: var(--risk-high-light); }
+.farm-map[data-drawing] { cursor: crosshair; }
+/* Tanpa jari: titik ditaruh di tengah layar dengan Enter. */
+.farm-map[data-drawing]:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(white, white) center / 100% 2px no-repeat, linear-gradient(white, white) center / 2px 100% no-repeat;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 70%));
+}
+.draw-fill { fill: rgb(255 255 255 / 12%); }
+.draw-corner {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #2f7d2a;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 50%);
+}
+.draw-corner::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 2px solid white;
+  border-radius: 50%;
+  opacity: 0;
+}
+.draw-corner[data-ready]::after { opacity: 0.9; animation: draw-ready 1400ms ease-out infinite; }
+@keyframes draw-ready { from { opacity: 0.9; scale: 0.6; } to { opacity: 0; scale: 1.25; } }
+
 /* Arti warna mode Angin dan Kehijauan. */
 .map-legend {
   display: flex;
@@ -150,6 +236,7 @@
     grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
   }
   .map-top-bar { grid-column: 1 / -1; }
+  .draw-dock { grid-area: 2 / 1; align-self: end; width: var(--card); margin-inline: var(--page-left) 24px; }
   .plot-list.swipe-row {
     --side: var(--page-left) 24px;
     grid-area: 2 / 1;
@@ -161,5 +248,5 @@
   .map-tile,
   .plot-card > *,
   .farm-map :is(.map-mark, .map-mark::after, .map-mark svg, .plot-line) { transition: none; }
-  .farm-map .plot-glow { animation: none; }
+  .farm-map .plot-glow, .map-mark-badge[data-confirmed], .draw-bar, .draw-tools, .draw-corner[data-ready]::after { animation: none; }
 }

@@ -2,18 +2,28 @@ import type { Polygon } from '@/lib/geo'
 
 export type Risk = 'tinggi' | 'sedang' | 'rendah'
 
-export type Field = {
+/** Satu kebun tetangga, dilihat dari satu petak. Tetangga yang dekat dengan dua petak tercatat di keduanya. */
+export type Neighbor = {
+  /** Unik dalam satu petak, misalnya "Tetangga barat laut". */
   name: string
-  /** Kelas dari aturan.nilai_risiko. */
-  risk: Risk
   planting: Date
-  neighborPlanting: Date
+  /** Tanggal tanamnya sudah ditanyakan. Tanpa ini tanggalnya masih perkiraan. */
+  confirmed?: boolean
   flowering: Date
-  neighborFlowering: Date
-  /** Porsi waktu (0-1) angin datang dari arah tetangga selama tetangga berbunga: aturan.porsi_angin_searah. */
+  /** Porsi waktu (0-1) angin datang dari arahnya selama ia berbunga: aturan.porsi_angin_searah. */
   windShare: number
   outline: Polygon
-  neighborOutline: Polygon
+}
+
+export type Field = {
+  name: string
+  /** Kelas dari aturan.nilai_risiko, diambil dari tetangga yang paling berisiko. */
+  risk: Risk
+  planting: Date
+  flowering: Date
+  outline: Polygon
+  /** Minimal satu. */
+  neighbors: Neighbor[]
 }
 
 export type WindReport = {
@@ -38,3 +48,14 @@ export type User = { name: string; photo: string }
 
 /** Nama petak yang tindakannya sudah dikerjakan, beserta waktunya. */
 export type Done = Record<string, Date>
+
+/** Keputusan petani untuk satu petak, dasar keputusannya saat itu, dan hasilnya setelah panen. */
+export type Decision = {
+  plot: string
+  date: Date
+  choice: string
+  reason: string
+  /** `plantings` = tanggal tanam petaknya, lalu semua tetangganya. */
+  basis: { risk: Risk; plantings: Date[] }
+  result?: { date: Date; mixed: boolean }
+}

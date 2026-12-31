@@ -21,7 +21,7 @@ export function MapTopBar({
         <h1 className="text-[min(1.25rem,28px)] font-semibold tracking-[-0.02em]">Peta kebun</h1>
         <p className="map-text text-white/90">{location}</p>
       </div>
-      <div className="pointer-events-auto">{children}</div>
+      <div className="pointer-events-auto flex gap-[8px]">{children}</div>
       {wind && (
         <ul ref={reveal} className="map-facts reveal">
           <Fact icon={WindIcon} value={`${wind.speedKmh} km/jam`} label={`Dari ${compassName(wind.fromDeg)}`} />
